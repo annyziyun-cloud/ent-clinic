@@ -490,6 +490,223 @@ body {
   text-align: center;
 }
 
+/* --- 病患端專用樣式 --- */
+.section-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 32px 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* 數位健保卡視覺 */
+.nhi-card-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.nhi-card {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(135deg, #6C7E8E 0%, #526372 100%);
+  color: #FFFFFF;
+  border-radius: 14px;
+  padding: 24px 28px;
+  box-shadow: 0 10px 28px rgba(82, 99, 114, 0.22);
+  position: relative;
+}
+
+.nhi-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+
+.nhi-card-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+}
+
+.nhi-card-sub {
+  font-size: 0.78rem;
+  opacity: 0.8;
+  letter-spacing: 0.06em;
+}
+
+.nhi-card-serial {
+  font-family: monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.14em;
+  margin-bottom: 18px;
+  color: #E9EEF2;
+}
+
+.nhi-card-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.nhi-info-label {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.nhi-info-value {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* 卡片切換列 */
+.card-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.card-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.card-chip.active {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+}
+
+/* 預約成功通知卡 */
+.notice-card {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 24px;
+}
+
+.notice-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.15rem;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.notice-detail {
+  font-size: 0.95rem;
+  color: var(--text);
+  line-height: 1.9;
+}
+
+/* 紀錄列表與狀態標籤 */
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.record-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  background: var(--bg);
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.badge-cancelled {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.record-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger-outline:hover {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+}
+
+.edit-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+
+.edit-box.open {
+  display: block;
+}
+
+.empty-text {
+  color: var(--muted);
+  font-size: 0.92rem;
+  padding: 20px 0;
+  text-align: center;
+}
+
 /* 手機版微調 */
 @media (max-width: 640px) {
   .navbar {
