@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>病患端 - 耳鼻喉科模擬診所</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <nav class="navbar">
@@ -232,7 +232,7 @@
       document.getElementById('bk-date').value = todayStr;
     });
 
-    // ================= 3. 掛號紀錄查詢／調整／取消邏輯 =================
+    // ================= 3. 掛號紀錄查詢／調整／取消／回診提醒邏輯 =================
     let lastQuery = { name: '', phone: '' };
 
     document.getElementById('form-query').addEventListener('submit', function(e) {
@@ -257,7 +257,30 @@
 
       container.innerHTML = list.map(b => {
         const isEditable = b.status === 'booked';
-        const badgeClass = b.status === 'cancelled' ? 'badge badge-cancelled' : 'badge';
+        const badgeClass = b.status === 'cancelled'
+          ? 'badge badge-cancelled'
+          : (b.status === 'done' ? 'badge badge-done' : 'badge');
+
+        // 檢查是否有醫師設定的回診追蹤提醒
+        let followUpHtml = '';
+        if (b.status === 'done' && b.diagnosis && b.diagnosis.followUp && b.diagnosis.followUp.needed) {
+          const fu = b.diagnosis.followUp;
+          const baseDate = new Date(b.date);
+          baseDate.setDate(baseDate.getDate() + (Number(fu.days) || 3));
+          const suggestedDate = baseDate.toISOString().split('T')[0];
+          const safeNote = (fu.note || '醫師建議回診追蹤').replace(/'/g, '');
+
+          followUpHtml = `
+            <div class="followup-banner">
+              <div><strong>醫師回診追蹤提醒</strong></div>
+              <div style="margin:4px 0 10px; color:var(--muted);">
+                建議回診日期：<strong>${suggestedDate}</strong>（${fu.days} 天後）<br>
+                追蹤事項：${safeNote}
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="quickFollowUp('${b.name}', '${b.phone}', '${suggestedDate}', '${safeNote}')">一鍵預約回診</button>
+            </div>
+          `;
+        }
 
         return `
           <div class="record-item">
@@ -269,6 +292,8 @@
               姓名：${b.name} ／ 電話：${b.phone}
               ${b.note ? `<br>備註：${b.note}` : ''}
             </div>
+
+            ${followUpHtml}
 
             ${isEditable ? `
               <div class="record-actions">
@@ -316,6 +341,17 @@
         DB.updateBooking(id, { status: 'cancelled' });
         renderQueryResults();
       }
+    }
+
+    function quickFollowUp(name, phone, date, note) {
+      document.getElementById('bk-name').value = name;
+      document.getElementById('bk-phone').value = phone;
+      document.getElementById('bk-date').value = date;
+      document.getElementById('bk-note').value = '回診追蹤：' + note;
+      document.getElementById('booking-notice').style.display = 'none';
+
+      const bookingTabBtn = document.querySelectorAll('.tab-btn')[1];
+      switchTab('tab-booking', bookingTabBtn);
     }
 
     // 頁面載入時渲染健保卡
