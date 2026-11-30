@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>醫師端 - 耳鼻喉科模擬診所</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">🏥 耳鼻喉科模擬診所</a>
+    <div class="nav-links">
+      <a href="index.html">大廳</a>
+      <a href="patient.html">病患端</a>
+      <a href="counter.html">櫃檯端</a>
+      <a href="doctor.html" class="active">醫師端</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">醫師看診間</h1>
+
+    <div class="sub-tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-queue', this)">1. 候診清單</button>
+      <button class="tab-btn" onclick="switchTab('tab-consult', this)">2. 診斷紀錄</button>
+      <button class="tab-btn" onclick="switchTab('tab-rx', this)">3. 開立處方箋</button>
+    </div>
+
+    <section id="tab-queue" class="tab-panel active">
+      <div class="placeholder-box">
+        這裡將放「日期與時段篩選、候診病患名單，點擊查看完整基本資料與過敏史」
+      </div>
+    </section>
+
+    <section id="tab-consult" class="tab-panel">
+      <div class="placeholder-box">
+        這裡將放「主訴症狀勾選、常見診斷選單、耳鼻喉科特色處置與醫師叮嚀」
+      </div>
+    </section>
+
+    <section id="tab-rx" class="tab-panel">
+      <div class="placeholder-box">
+        這裡將放「耳鼻喉科藥品庫勾選、服藥時機與天數設定，送出至櫃檯藥局」
+      </div>
+    </section>
+  </main>
+
+  <script src="js/db.js"></script>
+</body>
+</html>
