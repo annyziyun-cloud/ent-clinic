@@ -618,6 +618,126 @@ body {
   font-weight: 500;
 }
 
+/* --- 醫師端專用樣式 --- */
+.patient-banner {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 22px;
+  margin-bottom: 24px;
+}
+
+.patient-banner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 16px;
+  font-size: 0.9rem;
+  margin-top: 10px;
+}
+
+.allergy-alert {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.check-item:hover {
+  border-color: var(--primary);
+}
+
+/* 藥品分類按鈕列 */
+.med-category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.med-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.med-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.med-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.med-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.med-purpose {
+  font-size: 0.85rem;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.med-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--bg);
+  padding: 8px 10px;
+  border-radius: 6px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.med-card.selected .med-hint {
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.rx-selected-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 0.8fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
 /* 手機版微調 */
 @media (max-width: 640px) {
   .navbar {
@@ -634,6 +754,9 @@ body {
     padding: 20px;
   }
   .checkin-controls {
+    grid-template-columns: 1fr;
+  }
+  .rx-selected-item {
     grid-template-columns: 1fr;
   }
 }
