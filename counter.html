@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>櫃檯端 - 耳鼻喉科模擬診所</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">🏥 耳鼻喉科模擬診所</a>
+    <div class="nav-links">
+      <a href="index.html">大廳</a>
+      <a href="patient.html">病患端</a>
+      <a href="counter.html" class="active">櫃檯端</a>
+      <a href="doctor.html">醫師端</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">櫃檯與藥局系統</h1>
+
+    <div class="sub-tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-confirm', this)">1. 預約資料確認</button>
+      <button class="tab-btn" onclick="switchTab('tab-first', this)">2. 初診資料登錄</button>
+      <button class="tab-btn" onclick="switchTab('tab-pharmacy', this)">3. 藥局與結帳</button>
+    </div>
+
+    <section id="tab-confirm" class="tab-panel active">
+      <div class="placeholder-box">
+        這裡將放「依時段條列已預約名單、手動填入卡號、初／複診判斷與辦理報到」
+      </div>
+    </section>
+
+    <section id="tab-first" class="tab-panel">
+      <div class="placeholder-box">
+        這裡將放「初診建檔表單（基本資料、過敏史、常見病史勾選）並自動發號」
+      </div>
+    </section>
+
+    <section id="tab-pharmacy" class="tab-panel">
+      <div class="placeholder-box">
+        這裡將放「待領藥清單、費用明細與找零計算、藥袋明細彈窗與已發藥蓋章」
+      </div>
+    </section>
+  </main>
+
+  <script src="js/db.js"></script>
+</body>
+</html>
