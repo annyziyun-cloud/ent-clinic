@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>醫師端 - 耳鼻喉科模擬診所</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <nav class="navbar">
@@ -291,11 +291,18 @@
       activeBookingId = bookingId;
       DB.updateBooking(bookingId, { status: 'consulting' });
 
-      // 重置診斷與處方表單
+      // 重置診斷、快篩、證明書、回診與處方表單
       document.querySelectorAll('#symptoms-grid input, #treatments-grid input').forEach(cb => cb.checked = false);
+      document.getElementById('diag-temp').value = '';
+      document.getElementById('diag-rapid').selectedIndex = 0;
       document.getElementById('diag-select').selectedIndex = 0;
       document.getElementById('diag-custom').value = '';
       document.getElementById('diag-advice').value = '多喝溫開水、避免冰冷辛辣食物，按時服藥並多加休息。';
+      document.getElementById('diag-cert').checked = false;
+      document.getElementById('diag-rest-days').value = 2;
+      document.getElementById('diag-followup').checked = false;
+      document.getElementById('diag-followup-days').value = '3';
+      document.getElementById('diag-followup-note').value = '';
       selectedRx = [];
 
       renderActiveBanners();
@@ -448,7 +455,18 @@
           symptoms,
           disease: fullDisease,
           treatments,
-          advice
+          advice,
+          temp: document.getElementById('diag-temp').value.trim(),
+          rapidTest: document.getElementById('diag-rapid').value,
+          certificate: {
+            issued: document.getElementById('diag-cert').checked,
+            restDays: Number(document.getElementById('diag-rest-days').value) || 1
+          },
+          followUp: {
+            needed: document.getElementById('diag-followup').checked,
+            days: Number(document.getElementById('diag-followup-days').value) || 3,
+            note: document.getElementById('diag-followup-note').value.trim()
+          }
         },
         prescription: selectedRx
       });
