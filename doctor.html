@@ -62,6 +62,26 @@
       <div id="consult-workspace" style="display:none;">
         <div id="consult-patient-banner" class="patient-banner"></div>
 
+        <h2 class="section-title">耳溫與門診快篩紀錄</h2>
+        <div class="sub-card">
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="diag-temp">今日耳溫（°C）</label>
+              <input type="number" id="diag-temp" class="form-control" step="0.1" placeholder="例如：36.8">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="diag-rapid">門診快篩結果</label>
+              <select id="diag-rapid" class="form-control">
+                <option value="未進行快篩">未進行快篩</option>
+                <option value="陰性（無感染）">陰性（無感染）</option>
+                <option value="A 型流感陽性">A 型流感陽性</option>
+                <option value="B 型流感陽性">B 型流感陽性</option>
+                <option value="新冠肺炎陽性">新冠肺炎陽性</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <h2 class="section-title">主訴症狀勾選</h2>
         <div class="checkbox-grid form-group" id="symptoms-grid">
           <label class="check-item"><input type="checkbox" value="流鼻水"> 流鼻水</label>
