@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>醫師端 - 耳鼻喉科模擬診所</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <nav class="navbar">
-    <a href="index.html" class="navbar-brand">🏥 耳鼻喉科模擬診所</a>
+    <a href="index.html" class="navbar-brand">耳鼻喉科模擬診所</a>
     <div class="nav-links">
       <a href="index.html">大廳</a>
       <a href="patient.html">病患端</a>
@@ -21,30 +21,408 @@
     <h1 class="page-title">醫師看診間</h1>
 
     <div class="sub-tabs">
-      <button class="tab-btn active" onclick="switchTab('tab-queue', this)">1. 候診清單</button>
-      <button class="tab-btn" onclick="switchTab('tab-consult', this)">2. 診斷紀錄</button>
-      <button class="tab-btn" onclick="switchTab('tab-rx', this)">3. 開立處方箋</button>
+      <button id="btn-doc-queue" class="tab-btn active" onclick="switchTab('tab-queue', this); renderQueue();">1. 候診清單</button>
+      <button id="btn-doc-consult" class="tab-btn" onclick="switchTab('tab-consult', this);">2. 診斷紀錄</button>
+      <button id="btn-doc-rx" class="tab-btn" onclick="switchTab('tab-rx', this);">3. 開立處方箋</button>
     </div>
 
+    <!-- 分頁 1：候診清單 -->
     <section id="tab-queue" class="tab-panel active">
-      <div class="placeholder-box">
-        這裡將放「日期與時段篩選、候診病患名單，點擊查看完整基本資料與過敏史」
+      <h2 class="section-title">時段候診名單</h2>
+
+      <div class="filter-bar">
+        <div class="form-group">
+          <label class="form-label" for="doc-date">看診日期</label>
+          <input type="date" id="doc-date" class="form-control" onchange="renderQueue()">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="doc-session">看診時段</label>
+          <select id="doc-session" class="form-control" onchange="renderQueue()">
+            <option value="all">全部時段</option>
+            <option value="早診">早診（09:00 - 12:00）</option>
+            <option value="午診">午診（14:30 - 17:30）</option>
+            <option value="晚診">晚診（18:30 - 21:00）</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="clearDocFilters()">顯示全部候診</button>
       </div>
+
+      <div id="queue-list" class="record-list"></div>
+
+      <!-- 點擊病患後的完整資料檢視區 -->
+      <div id="patient-detail-area" style="margin-top:24px;"></div>
     </section>
 
+    <!-- 分頁 2：診斷紀錄 -->
     <section id="tab-consult" class="tab-panel">
-      <div class="placeholder-box">
-        這裡將放「主訴症狀勾選、常見診斷選單、耳鼻喉科特色處置與醫師叮嚀」
+      <div id="consult-empty" class="placeholder-box">
+        請先於「1. 候診清單」選擇一位病患開始看診。
+      </div>
+
+      <div id="consult-workspace" style="display:none;">
+        <div id="consult-patient-banner" class="patient-banner"></div>
+
+        <h2 class="section-title">主訴症狀勾選</h2>
+        <div class="checkbox-grid form-group" id="symptoms-grid">
+          <label class="check-item"><input type="checkbox" value="流鼻水"> 流鼻水</label>
+          <label class="check-item"><input type="checkbox" value="鼻塞"> 鼻塞</label>
+          <label class="check-item"><input type="checkbox" value="打噴嚏"> 打噴嚏</label>
+          <label class="check-item"><input type="checkbox" value="喉嚨痛"> 喉嚨痛</label>
+          <label class="check-item"><input type="checkbox" value="聲音沙啞"> 聲音沙啞</label>
+          <label class="check-item"><input type="checkbox" value="乾咳"> 乾咳</label>
+          <label class="check-item"><input type="checkbox" value="咳嗽有痰"> 咳嗽有痰</label>
+          <label class="check-item"><input type="checkbox" value="發燒"> 發燒</label>
+          <label class="check-item"><input type="checkbox" value="耳朵痛／發癢"> 耳朵痛／發癢</label>
+          <label class="check-item"><input type="checkbox" value="噁心想吐"> 噁心想吐</label>
+          <label class="check-item"><input type="checkbox" value="拉肚子／腹痛"> 拉肚子／腹痛</label>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="diag-select">常見臨床診斷</label>
+            <select id="diag-select" class="form-control">
+              <option value="急性上呼吸道感染（一般感冒）">急性上呼吸道感染（一般感冒）</option>
+              <option value="過敏性鼻炎">過敏性鼻炎</option>
+              <option value="急性扁桃腺炎">急性扁桃腺炎</option>
+              <option value="急性鼻竇炎">急性鼻竇炎</option>
+              <option value="急性中耳炎／外耳炎">急性中耳炎／外耳炎</option>
+              <option value="病毒性腸胃炎（腸胃型感冒）">病毒性腸胃炎（腸胃型感冒）</option>
+              <option value="咽喉炎／聲帶發炎">咽喉炎／聲帶發炎</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="diag-custom">補充診斷說明（選填）</label>
+            <input type="text" id="diag-custom" class="form-control" placeholder="例如：左側扁桃腺輕微化膿">
+          </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top:8px;">耳鼻喉科特色處置</h2>
+        <div class="checkbox-grid form-group" id="treatments-grid">
+          <label class="check-item"><input type="checkbox" value="吸鼻涕"> 吸鼻涕</label>
+          <label class="check-item"><input type="checkbox" value="蒸氣治療"> 蒸氣治療</label>
+          <label class="check-item"><input type="checkbox" value="喉嚨塗藥"> 喉嚨塗藥</label>
+          <label class="check-item"><input type="checkbox" value="耳垢清除"> 耳垢清除</label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="diag-advice">醫師叮嚀（將自動印在櫃檯藥袋上）</label>
+          <textarea id="diag-advice" class="form-control" rows="3" placeholder="例如：多喝溫開水、避免冰冷辛辣食物，按時服藥並多休息。"></textarea>
+        </div>
+
+        <button type="button" class="btn btn-primary" onclick="goToRxTab()">下一步：前往開立處方箋</button>
       </div>
     </section>
 
+    <!-- 分頁 3：開立處方箋 -->
     <section id="tab-rx" class="tab-panel">
-      <div class="placeholder-box">
-        這裡將放「耳鼻喉科藥品庫勾選、服藥時機與天數設定，送出至櫃檯藥局」
+      <div id="rx-empty" class="placeholder-box">
+        請先於「1. 候診清單」選擇一位病患開始看診。
+      </div>
+
+      <div id="rx-workspace" style="display:none;">
+        <div id="rx-patient-banner" class="patient-banner"></div>
+
+        <h2 class="section-title">選擇藥品（依症狀分類與開藥提示）</h2>
+        <div id="med-category-bar" class="med-category-bar"></div>
+        <div id="med-grid" class="med-grid"></div>
+
+        <hr class="divider">
+
+        <h2 class="section-title">已開立處方清單</h2>
+        <div id="selected-rx-list" class="record-list" style="margin-top:0; margin-bottom:24px;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <button type="button" class="btn btn-outline" onclick="switchTab('tab-consult', document.getElementById('btn-doc-consult'))">返回修改診斷紀錄</button>
+          <button type="button" class="btn btn-primary" onclick="submitConsultation()">完成看診並傳送處方至櫃檯藥局</button>
+        </div>
       </div>
     </section>
   </main>
 
   <script src="js/db.js"></script>
+  <script>
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('doc-date').value = todayStr;
+
+    let activeBookingId = null;
+    let activeCategory = '退燒止痛消炎';
+    let selectedRx = []; // { id, name, purpose, timing, days, note, selfPayPrice }
+
+    const CATEGORIES = [
+      '退燒止痛消炎',
+      '鼻水與鼻過敏',
+      '咳嗽與化痰',
+      '耳朵發炎專用',
+      '腸胃型感冒',
+      '抗生素與胃藥',
+      '自費項目'
+    ];
+
+    function clearDocFilters() {
+      document.getElementById('doc-date').value = '';
+      document.getElementById('doc-session').value = 'all';
+      renderQueue();
+    }
+
+    // ================= 1. 候診清單與完整病患資料 =================
+    function renderQueue() {
+      const fDate = document.getElementById('doc-date').value;
+      const fSession = document.getElementById('doc-session').value;
+
+      const list = DB.getBookings()
+        .filter(b => (b.status === 'waiting' || b.status === 'consulting'))
+        .filter(b => {
+          if (fDate && b.date !== fDate) return false;
+          if (fSession !== 'all' && b.session !== fSession) return false;
+          return true;
+        })
+        .sort((a, b) => (a.queueNumber || 999) - (b.queueNumber || 999));
+
+      const queueEl = document.getElementById('queue-list');
+      if (list.length === 0) {
+        queueEl.innerHTML = '<p class="empty-text">目前篩選時段內無候診病患（請先至櫃檯端辦理報到）。</p>';
+        return;
+      }
+
+      queueEl.innerHTML = list.map(b => {
+        const pt = DB.findPatient(b.cardNumber, b.name, b.phone);
+        const gender = pt ? pt.gender : '未建檔';
+        const age = pt ? calculateAge(pt.dob) : '未知';
+
+        return `
+          <div class="record-item" style="cursor:pointer;" onclick="viewPatientDetail('${b.id}')">
+            <div class="record-header">
+              <strong>${b.session} ${String(b.queueNumber || 0).padStart(2, '0')} 號 － ${b.name}</strong>
+              <div>
+                <span class="badge badge-warm">${b.visitType || '複診'}</span>
+                <span class="badge">${getStatusLabel(b.status)}</span>
+              </div>
+            </div>
+            <div style="font-size:0.9rem; color:var(--muted);">
+              性別：${gender} ／ 年齡：${age} ／ 日期：${b.date}
+              ${b.note ? ` ／ 病患備註：${b.note}` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewPatientDetail(bookingId) {
+      const b = DB.getBookings().find(item => item.id === bookingId);
+      if (!b) return;
+      const pt = DB.findPatient(b.cardNumber, b.name, b.phone);
+
+      const allergies = pt ? pt.allergies : '無紀錄';
+      const hasAllergy = allergies && allergies !== '無' && allergies !== '無紀錄';
+
+      document.getElementById('patient-detail-area').innerHTML = `
+        <div class="patient-banner">
+          <div class="record-header">
+            <strong style="font-size:1.1rem;">病患完整資料 － ${b.name}</strong>
+            <span class="badge">${b.date} ${b.session} 第 ${b.queueNumber || '-'} 號</span>
+          </div>
+          <div class="patient-banner-grid">
+            <div><span style="color:var(--muted);">性別：</span>${pt ? pt.gender : '未建檔'}</div>
+            <div><span style="color:var(--muted);">年齡：</span>${pt ? calculateAge(pt.dob) : '未知'}</div>
+            <div><span style="color:var(--muted);">血型：</span>${pt ? pt.bloodType + ' 型' : '未知'}</div>
+            <div><span style="color:var(--muted);">身高：</span>${pt && pt.height ? pt.height + ' cm' : '未填'}</div>
+            <div><span style="color:var(--muted);">體重：</span>${pt && pt.weight ? pt.weight + ' kg' : '未填'}</div>
+            <div><span style="color:var(--muted);">健保卡號：</span>${b.cardNumber || '無'}</div>
+          </div>
+          ${hasAllergy
+            ? `<div class="allergy-alert">藥物／食物過敏警示：${allergies}</div>`
+            : `<div style="margin-top:10px; font-size:0.88rem; color:var(--muted);">過敏史：${allergies}</div>`
+          }
+          <div style="margin-top:16px;">
+            <button type="button" class="btn btn-primary" onclick="startConsultation('${b.id}')">叫號並進入診斷頁面</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startConsultation(bookingId) {
+      activeBookingId = bookingId;
+      DB.updateBooking(bookingId, { status: 'consulting' });
+
+      // 重置診斷與處方表單
+      document.querySelectorAll('#symptoms-grid input, #treatments-grid input').forEach(cb => cb.checked = false);
+      document.getElementById('diag-select').selectedIndex = 0;
+      document.getElementById('diag-custom').value = '';
+      document.getElementById('diag-advice').value = '多喝溫開水、避免冰冷辛辣食物，按時服藥並多加休息。';
+      selectedRx = [];
+
+      renderActiveBanners();
+      document.getElementById('consult-empty').style.display = 'none';
+      document.getElementById('consult-workspace').style.display = 'block';
+      document.getElementById('rx-empty').style.display = 'none';
+      document.getElementById('rx-workspace').style.display = 'block';
+
+      renderCategoryBar();
+      renderMedGrid();
+      renderSelectedRx();
+
+      switchTab('tab-consult', document.getElementById('btn-doc-consult'));
+    }
+
+    function renderActiveBanners() {
+      const b = DB.getBookings().find(item => item.id === activeBookingId);
+      if (!b) return;
+      const pt = DB.findPatient(b.cardNumber, b.name, b.phone);
+      const allergies = pt ? pt.allergies : '無紀錄';
+      const hasAllergy = allergies && allergies !== '無' && allergies !== '無紀錄';
+
+      const html = `
+        <div class="record-header" style="margin-bottom:4px;">
+          <strong>看診中：${b.name}（${pt ? pt.gender : '未建檔'} ／ ${pt ? calculateAge(pt.dob) : '未知'}）</strong>
+          <span class="badge">${b.session} ${String(b.queueNumber || 0).padStart(2, '0')} 號</span>
+        </div>
+        <div style="font-size:0.86rem; color:var(--muted);">
+          身高：${pt && pt.height ? pt.height + ' cm' : '未填'} ／ 體重：${pt && pt.weight ? pt.weight + ' kg' : '未填'} ／ 血型：${pt ? pt.bloodType : '未知'}
+          ${b.note ? ` ／ 病患備註：${b.note}` : ''}
+        </div>
+        ${hasAllergy ? `<div class="allergy-alert">過敏史警示：${allergies}</div>` : ''}
+      `;
+      document.getElementById('consult-patient-banner').innerHTML = html;
+      document.getElementById('rx-patient-banner').innerHTML = html;
+    }
+
+    function goToRxTab() {
+      switchTab('tab-rx', document.getElementById('btn-doc-rx'));
+    }
+
+    // ================= 3. 分類藥品庫與處方箋 =================
+    function renderCategoryBar() {
+      document.getElementById('med-category-bar').innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="card-chip ${cat === activeCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryBar();
+      renderMedGrid();
+    }
+
+    function renderMedGrid() {
+      const meds = MEDICINES.filter(m => m.category === activeCategory);
+      document.getElementById('med-grid').innerHTML = meds.map(m => {
+        const isSelected = selectedRx.some(r => r.id === m.id);
+        return `
+          <div class="med-card ${isSelected ? 'selected' : ''}">
+            <div>
+              <div class="med-name">
+                ${m.name}
+                ${m.selfPayPrice > 0 ? `<span class="badge badge-warm" style="margin-left:6px;">自費 NT$ ${m.selfPayPrice}</span>` : ''}
+              </div>
+              <div class="med-purpose">針對症狀：${m.purpose}</div>
+              <div class="med-hint">小提示：${m.hint}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${isSelected ? 'btn-danger-outline' : 'btn-outline'}" onclick="toggleMed('${m.id}')">
+              ${isSelected ? '移出處方' : '加入處方'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleMed(medId) {
+      const idx = selectedRx.findIndex(r => r.id === medId);
+      if (idx !== -1) {
+        selectedRx.splice(idx, 1);
+      } else {
+        const med = MEDICINES.find(m => m.id === medId);
+        if (med) {
+          selectedRx.push({
+            id: med.id,
+            name: med.name,
+            purpose: med.purpose,
+            timing: med.defaultTiming,
+            days: 3,
+            note: med.note,
+            selfPayPrice: med.selfPayPrice
+          });
+        }
+      }
+      renderMedGrid();
+      renderSelectedRx();
+    }
+
+    function renderSelectedRx() {
+      const el = document.getElementById('selected-rx-list');
+      if (selectedRx.length === 0) {
+        el.innerHTML = '<p class="empty-text">尚未加入任何藥品，請從上方依分類挑選。</p>';
+        return;
+      }
+
+      const timingOptions = ['三餐飯後', '三餐飯前', '睡前一次', '早晚各一次', '每日一次', '每日 3-4 次', '必要時服用'];
+
+      el.innerHTML = selectedRx.map((r, i) => `
+        <div class="rx-selected-item">
+          <div>
+            <strong>${r.name}</strong>
+            <div style="font-size:0.82rem; color:var(--muted);">${r.purpose}</div>
+          </div>
+          <div>
+            <select class="form-control" style="min-height:36px; padding:6px 10px; font-size:0.88rem;" onchange="updateRxField(${i}, 'timing', this.value)">
+              ${timingOptions.map(opt => `<option value="${opt}" ${r.timing === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="number" min="1" max="30" class="form-control" style="min-height:36px; padding:6px 10px; font-size:0.88rem;" value="${r.days}" onchange="updateRxField(${i}, 'days', this.value)">
+            <span style="font-size:0.88rem; white-space:nowrap;">天</span>
+          </div>
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="toggleMed('${r.id}')">移除</button>
+        </div>
+      `).join('');
+    }
+
+    function updateRxField(index, field, value) {
+      if (selectedRx[index]) {
+        selectedRx[index][field] = field === 'days' ? Number(value) || 3 : value;
+      }
+    }
+
+    // 送出診斷與處方至櫃檯藥局
+    function submitConsultation() {
+      if (!activeBookingId) return;
+
+      const symptoms = Array.from(document.querySelectorAll('#symptoms-grid input:checked')).map(cb => cb.value);
+      const treatments = Array.from(document.querySelectorAll('#treatments-grid input:checked')).map(cb => cb.value);
+      const mainDiag = document.getElementById('diag-select').value;
+      const customDiag = document.getElementById('diag-custom').value.trim();
+      const fullDisease = customDiag ? `${mainDiag}（${customDiag}）` : mainDiag;
+      const advice = document.getElementById('diag-advice').value.trim();
+
+      DB.updateBooking(activeBookingId, {
+        status: 'pharmacy',
+        diagnosis: {
+          symptoms,
+          disease: fullDisease,
+          treatments,
+          advice
+        },
+        prescription: selectedRx
+      });
+
+      alert('看診完成！診斷紀錄與處方箋已傳送至「櫃檯端 ＞ 藥局與結帳」。');
+
+      // 重置狀態並回到候診清單
+      activeBookingId = null;
+      selectedRx = [];
+      document.getElementById('patient-detail-area').innerHTML = '';
+      document.getElementById('consult-empty').style.display = 'block';
+      document.getElementById('consult-workspace').style.display = 'none';
+      document.getElementById('rx-empty').style.display = 'block';
+      document.getElementById('rx-workspace').style.display = 'none';
+
+      switchTab('tab-queue', document.getElementById('btn-doc-queue'));
+      renderQueue();
+    }
+
+    // 頁面載入時渲染候診清單
+    renderQueue();
+  </script>
 </body>
 </html>
