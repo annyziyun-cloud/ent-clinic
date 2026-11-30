@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>櫃檯端 - 耳鼻喉科模擬診所</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <nav class="navbar">
@@ -126,7 +126,7 @@
     </section>
   </main>
 
-  <!-- 診療單與收據彈窗 -->
+  <!-- 診療單、診斷證明書與收據彈窗 -->
   <div id="slip-modal" class="modal-overlay">
     <div class="modal-card">
       <div id="slip-content"></div>
@@ -139,7 +139,6 @@
 
   <script src="js/db.js"></script>
   <script>
-    // 預設顯示今日預約，但可一鍵顯示全部
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('filter-date').value = todayStr;
 
@@ -176,7 +175,10 @@
             <div class="record-item">
               <div class="record-header">
                 <strong>${b.name}（${b.phone}）</strong>
-                <span class="badge">${b.date} ｜ ${b.session}</span>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="badge">${b.date} ｜ ${b.session}</span>
+                  <button type="button" class="btn btn-danger-outline btn-sm" onclick="handleDeleteBooking('${b.id}')">刪除</button>
+                </div>
               </div>
               <div style="font-size:0.9rem; color:var(--muted);">
                 ${b.note ? `備註：${b.note}` : '無特別備註'}
@@ -210,9 +212,10 @@
           <div class="record-item">
             <div class="record-header">
               <strong>${b.session} ${String(b.queueNumber).padStart(2, '0')} 號 － ${b.name}</strong>
-              <div>
+              <div style="display:flex; align-items:center; gap:8px;">
                 <span class="badge badge-warm">${b.visitType || '複診'}</span>
                 <span class="badge">${getStatusLabel(b.status)}</span>
+                <button type="button" class="btn btn-danger-outline btn-sm" onclick="handleDeleteBooking('${b.id}')">刪除</button>
               </div>
             </div>
             <div style="font-size:0.88rem; color:var(--muted);">
@@ -234,7 +237,6 @@
       }
 
       if (visitType === '初診') {
-        // 引導至初診建檔分頁並預填資料
         document.getElementById('fv-booking-id').value = booking.id;
         document.getElementById('fv-name').value = booking.name;
         document.getElementById('fv-phone').value = booking.phone;
@@ -248,7 +250,6 @@
         `;
         switchTab('tab-first', document.getElementById('btn-tab-first'));
       } else {
-        // 複診直接發號進入候診
         const qNum = DB.assignQueueNumber(booking.date, booking.session);
         DB.updateBooking(booking.id, {
           cardNumber: cardInput,
@@ -305,11 +306,13 @@
     let activeSlipBookingId = null;
 
     function calculateFees(booking) {
-      const regFee = 200;     // 基本掛號費
-      const copay = 50;       // 部分負擔
+      const regFee = 200;
+      const copay = 50;
       const rxList = Array.isArray(booking.prescription) ? booking.prescription : [];
       const selfPay = rxList.reduce((sum, item) => sum + (Number(item.selfPayPrice) || 0), 0);
-      return { regFee, copay, selfPay, total: regFee + copay + selfPay };
+      const hasCert = booking.diagnosis && booking.diagnosis.certificate && booking.diagnosis.certificate.issued;
+      const certFee = hasCert ? 150 : 0;
+      return { regFee, copay, selfPay, certFee, total: regFee + copay + selfPay + certFee };
     }
 
     function renderPharmacyList() {
@@ -340,6 +343,7 @@
                 <div class="fee-row"><span>基本掛號費</span><span>NT$ ${fees.regFee}</span></div>
                 <div class="fee-row"><span>健保部分負擔</span><span>NT$ ${fees.copay}</span></div>
                 <div class="fee-row"><span>自費藥品／處置項目</span><span>NT$ ${fees.selfPay}</span></div>
+                ${fees.certFee > 0 ? `<div class="fee-row"><span>診斷證明書開立費</span><span>NT$ ${fees.certFee}</span></div>` : ''}
                 <div class="fee-row total"><span>應收總計</span><span>NT$ ${fees.total}</span></div>
 
                 <div class="form-grid" style="margin-top:14px; align-items:end;">
@@ -376,6 +380,7 @@
             </div>
             <div class="record-actions">
               <button type="button" class="btn btn-outline btn-sm" onclick="openSlipModal('${b.id}', true)">檢視診療單與收據</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="handleDeleteBooking('${b.id}')">刪除紀錄</button>
             </div>
           </div>
         `).join('');
@@ -393,9 +398,11 @@
       if (!b) return;
       activeSlipBookingId = bookingId;
 
+      const pt = DB.findPatient(b.cardNumber, b.name, b.phone);
       const fees = calculateFees(b);
       const diag = b.diagnosis || {};
       const rxList = Array.isArray(b.prescription) ? b.prescription : [];
+      const isPositive = diag.rapidTest && diag.rapidTest.includes('陽性');
 
       const rxRows = rxList.length > 0
         ? rxList.map(r => `
@@ -408,12 +415,30 @@
           `).join('')
         : '<tr><td colspan="4" style="text-align:center; color:var(--muted);">本次無開立處方藥品</td></tr>';
 
+      const certHtml = (diag.certificate && diag.certificate.issued) ? `
+        <div class="cert-box">
+          <div class="cert-header">診斷證明書</div>
+          <div class="cert-body">
+            <div><strong>病患姓名：</strong>${b.name} ／ <strong>性別：</strong>${pt ? pt.gender : '未填'} ／ <strong>出生日期：</strong>${pt ? pt.dob : '未填'}</div>
+            <div><strong>健保卡號：</strong>${b.cardNumber || '未填'} ／ <strong>看診日期：</strong>${b.date}</div>
+            <div style="margin-top:10px;"><strong>臨床診斷：</strong>${diag.disease || '一般耳鼻喉科診療'}</div>
+            <div><strong>醫師囑言：</strong>病患因上述病症於本診所就診治療，建議在家休養 <strong>${diag.certificate.restDays}</strong> 日，並按時服藥追蹤。</div>
+            <div style="margin-top:14px; font-size:0.85rem; color:var(--muted);">開立日期：${b.date} ｜ 主治醫師：耳鼻喉科門診醫師</div>
+          </div>
+          <div class="clinic-stamp">耳鼻喉科<br>模擬診所<br>證明專用章</div>
+        </div>
+      ` : '';
+
       document.getElementById('slip-content').innerHTML = `
         <div class="slip-section">
           <div class="slip-title">耳鼻喉科診療單暨藥袋明細</div>
           <div style="font-size:0.9rem; line-height:1.8;">
             <div>病患姓名：<strong>${b.name}</strong> ／ 健保卡號：${b.cardNumber || '未填寫'}</div>
             <div>看診日期：${b.date}（${b.session} 第 ${b.queueNumber || '-'} 號）</div>
+            <div>
+              ${diag.temp ? `耳溫：<strong>${diag.temp} °C</strong> ／ ` : ''}
+              快篩結果：<span class="${isPositive ? 'badge badge-danger' : ''}">${diag.rapidTest || '未進行快篩'}</span>
+            </div>
             <div>臨床診斷：${diag.disease || '一般診療'}</div>
             ${diag.treatments && diag.treatments.length ? `<div>院內處置：${diag.treatments.join('、')}</div>` : ''}
             <div>醫師叮嚀：${diag.advice || '多喝溫開水，按時服藥並多加休息。'}</div>
@@ -431,11 +456,14 @@
           </table>
         </div>
 
+        ${certHtml}
+
         <div class="slip-section" style="margin-bottom:0;">
           <div class="slip-title">耳鼻喉科模擬診所 － 醫療費用收據</div>
           <div class="fee-row"><span>掛號費</span><span>NT$ ${fees.regFee}</span></div>
           <div class="fee-row"><span>健保部分負擔</span><span>NT$ ${fees.copay}</span></div>
-          <div class="fee-row"><span>自費項目</span><span>NT$ ${fees.selfPay}</span></div>
+          <div class="fee-row"><span>自費藥品／處置項目</span><span>NT$ ${fees.selfPay}</span></div>
+          ${fees.certFee > 0 ? `<div class="fee-row"><span>診斷證明書開立費</span><span>NT$ ${fees.certFee}</span></div>` : ''}
           <div class="fee-row total"><span>收據總金額</span><span>NT$ ${fees.total}</span></div>
         </div>
       `;
@@ -459,6 +487,14 @@
       });
       closeSlipModal();
       renderPharmacyList();
+    }
+
+    function handleDeleteBooking(bookingId) {
+      if (confirm('確定要永久刪除這筆紀錄嗎？刪除後無法復原。')) {
+        DB.deleteBooking(bookingId);
+        renderConfirmList();
+        renderPharmacyList();
+      }
     }
 
     // 頁面載入時渲染預約列表
