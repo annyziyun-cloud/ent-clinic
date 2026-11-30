@@ -149,6 +149,13 @@ const DB = {
     return null;
   },
 
+  // 永久刪除掛號／看診紀錄
+  deleteBooking(bookingId) {
+    const data = this.load();
+    data.bookings = data.bookings.filter(b => b.id !== bookingId);
+    this.save(data);
+  },
+
   // 依「日期＋時段」自動計算下一個看診號碼
   assignQueueNumber(date, session) {
     const bookings = this.getBookings().filter(
