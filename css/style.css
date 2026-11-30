@@ -7,7 +7,7 @@
   --primary: #5E6F7E;       /* 莫蘭迪霧藍 */
   --primary-hover: #4C5B68;
   --primary-soft: #E9EEF2;
-  --accent-warm: #A69385;   /* 莫蘭迪暖褐（點綴用） */
+  --accent-warm: #A69385;   /* 莫蘭迪暖褐 */
   --danger: #B86B65;        /* 莫蘭迪磚紅（過敏警示用） */
   --danger-soft: #F7ECEB;
   --text: #2E3439;          /* 深岩灰 */
@@ -17,7 +17,9 @@
   --shadow: 0 4px 20px rgba(46, 52, 57, 0.04);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -38,10 +40,12 @@ body {
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
   padding: 0 32px;
-  height: 68px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -59,6 +63,7 @@ body {
 .nav-links {
   display: flex;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .nav-links a {
@@ -196,7 +201,7 @@ body {
   font-size: 0.95rem;
 }
 
-/* --- 預先建置：後續表單與按鈕共用樣式 --- */
+/* 表單與按鈕共用樣式 */
 .form-group {
   margin-bottom: 20px;
 }
@@ -256,4 +261,18 @@ body {
 .btn-outline:hover {
   border-color: var(--primary);
   color: var(--primary);
+}
+
+/* 手機版微調 */
+@media (max-width: 640px) {
+  .navbar {
+    padding: 12px 20px;
+  }
+  .container {
+    margin: 28px auto;
+    padding: 0 16px;
+  }
+  .tab-panel {
+    padding: 24px 20px;
+  }
 }
