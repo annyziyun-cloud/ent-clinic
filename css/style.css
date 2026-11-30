@@ -738,6 +738,82 @@ body {
   align-items: center;
 }
 
+/* --- 診斷證明書、快篩與回診提醒樣式 --- */
+.sub-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.badge-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* 正式診斷證明書外觀 */
+.cert-box {
+  position: relative;
+  border: 2px double var(--primary);
+  border-radius: 8px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  background: #FCFBF9;
+}
+
+.cert-header {
+  text-align: center;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  color: var(--text);
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cert-body {
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: var(--text);
+}
+
+.clinic-stamp {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  width: 78px;
+  height: 78px;
+  border: 2px solid var(--danger);
+  border-radius: 6px;
+  color: var(--danger);
+  font-family: 'Noto Serif TC', serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: rotate(-8deg);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* 病患端回診提醒橫幅 */
+.followup-banner {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: #F4EFEA;
+  border-left: 3px solid var(--accent-warm);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
 /* 手機版微調 */
 @media (max-width: 640px) {
   .navbar {
