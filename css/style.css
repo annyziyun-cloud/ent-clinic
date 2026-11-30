@@ -216,6 +216,7 @@ body {
 
 .form-control {
   width: 100%;
+  min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -223,16 +224,19 @@ body {
   color: var(--text);
   font-family: inherit;
   font-size: 0.95rem;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .form-control:focus {
   outline: none;
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(94, 111, 126, 0.12);
 }
 
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 10px 22px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -261,6 +265,22 @@ body {
 .btn-outline:hover {
   border-color: var(--primary);
   color: var(--primary);
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger-outline:hover {
+  background: var(--danger);
+  color: #FFFFFF;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 0.85rem;
 }
 
 /* --- 病患端專用樣式 --- */
@@ -301,7 +321,6 @@ body {
   border-radius: 14px;
   padding: 24px 28px;
   box-shadow: 0 10px 28px rgba(82, 99, 114, 0.22);
-  position: relative;
 }
 
 .nhi-card-header {
@@ -326,7 +345,7 @@ body {
 }
 
 .nhi-card-serial {
-  font-family: monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 1.15rem;
   letter-spacing: 0.14em;
   margin-bottom: 18px;
@@ -356,6 +375,7 @@ body {
 .card-switcher {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -366,9 +386,15 @@ body {
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
+  font-family: inherit;
   font-size: 0.88rem;
   cursor: pointer;
   transition: 0.2s;
+}
+
+.card-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .card-chip.active {
@@ -446,22 +472,6 @@ body {
   flex-wrap: wrap;
 }
 
-.btn-danger-outline {
-  background: transparent;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-}
-
-.btn-danger-outline:hover {
-  background: var(--danger);
-  color: #FFFFFF;
-}
-
-.btn-sm {
-  padding: 6px 14px;
-  font-size: 0.85rem;
-}
-
 .edit-box {
   margin-top: 14px;
   padding-top: 14px;
@@ -491,5 +501,8 @@ body {
   }
   .tab-panel {
     padding: 24px 20px;
+  }
+  .nhi-card {
+    padding: 20px;
   }
 }
