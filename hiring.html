@@ -6,12 +6,6 @@
   <title>招募與排班管理 - 森嶼耳鼻喉科診所</title>
   <link rel="stylesheet" href="css/style.css?v=5">
   <style>
-    .hr-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-
     .hr-meta {
       font-size: 0.88rem;
       color: var(--muted);
@@ -130,6 +124,82 @@
       font-size: 0.92rem;
       font-weight: 600;
       margin-bottom: 16px;
+    }
+
+    .capacity-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .capacity-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .cap-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .cap-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .cap-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .alert-danger-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.7;
+    }
+
+    .alert-ok-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      font-size: 0.86rem;
+    }
+
+    .rest-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .rest-cell-badge {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
@@ -324,7 +394,7 @@
 
       <hr class="divider">
 
-      <h2 class="section-title">整月份排班表（早／午／晚診）</h2>
+      <h2 class="section-title">診所休息時段設定與整月排班表（每時段最多 15 人）</h2>
       <div class="filter-bar">
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label" for="roster-month">選擇排班月份</label>
@@ -335,6 +405,7 @@
         <button type="button" class="btn btn-outline" id="btn-unlock-roster" onclick="unlockRoster()" style="display:none;">解除鎖定修改</button>
       </div>
 
+      <div id="capacity-summary-panel" class="capacity-panel"></div>
       <div id="roster-status-banner"></div>
       <div id="roster-container" class="roster-table-wrap"></div>
     </section>
@@ -345,7 +416,14 @@
     const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
     const SESSION_HOURS = { '早診': 3, '午診': 3, '晚診': 2.5 };
+    const MAX_PATIENTS_PER_SLOT = 15;
     const DIRECTOR_ID = 'director_owner';
+
+    const DIFFICULTY_RULES = {
+      hard: { label: '困難', weeklyPatients: 270, minRestSlots: 18 },
+      normal: { label: '普通', weeklyPatients: 150, minRestSlots: 10 },
+      easy: { label: '簡單', weeklyPatients: 80, minRestSlots: 6 }
+    };
 
     const ROLE_TEMPLATES = {
       '櫃台': {
@@ -404,6 +482,12 @@
     document.getElementById('leave-date').value = todayIso;
     document.getElementById('roster-month').value = currentMonth;
     applyRoleTemplate(false);
+
+    function getCurrentDifficultyRule() {
+      const fin = (typeof DB !== 'undefined' && DB.getFinance) ? DB.getFinance() : {};
+      const key = fin.difficulty || (Number(fin.initialCapital || 0) >= 1000000 ? 'easy' : Number(fin.initialCapital || 0) >= 500000 ? 'normal' : 'hard');
+      return DIFFICULTY_RULES[key] || DIFFICULTY_RULES.hard;
+    }
 
     function getDirectorMember() {
       const dir = DB.getDirector();
@@ -734,7 +818,7 @@
       }).join('');
     }
 
-    // ================= 3. 人員管理、假單與整月排班 =================
+    // ================= 3. 人員管理、假單、休息時段與整月排班 =================
     function getMonthDates(monthStr) {
       if (!monthStr) return [];
       const [y, m] = monthStr.split('-').map(Number);
@@ -754,16 +838,20 @@
       return isNaN(dt.getTime()) ? '' : `週${days[dt.getDay()]}`;
     }
 
+    function createEmptyDaySlots() {
+      return {
+        早診: { isRest: false, 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] },
+        午診: { isRest: false, 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] },
+        晚診: { isRest: false, 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] }
+      };
+    }
+
     function ensureMonthSchedule(monthStr) {
       const data = DB.load();
       if (!data.hiring.schedules[monthStr]) {
         const dayObj = {};
         getMonthDates(monthStr).forEach(d => {
-          dayObj[d] = {
-            早診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] },
-            午診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] },
-            晚診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] }
-          };
+          dayObj[d] = createEmptyDaySlots();
         });
         data.hiring.schedules[monthStr] = {
           confirmed: false,
@@ -771,6 +859,24 @@
           days: dayObj
         };
         DB.save(data);
+      } else {
+        // 確保舊資料也有 isRest 欄位
+        let patched = false;
+        getMonthDates(monthStr).forEach(d => {
+          if (!data.hiring.schedules[monthStr].days[d]) {
+            data.hiring.schedules[monthStr].days[d] = createEmptyDaySlots();
+            patched = true;
+          } else {
+            SESSIONS.forEach(sess => {
+              const sObj = data.hiring.schedules[monthStr].days[d][sess];
+              if (sObj && typeof sObj.isRest !== 'boolean') {
+                sObj.isRest = false;
+                patched = true;
+              }
+            });
+          }
+        });
+        if (patched) DB.save(data);
       }
       return DB.load().hiring.schedules[monthStr];
     }
@@ -790,6 +896,68 @@
       return null;
     }
 
+    function analyzeMonthCapacity(monthStr, scheduleObj) {
+      const rule = getCurrentDifficultyRule();
+      const dates = getMonthDates(monthStr);
+      const totalSlots = dates.length * SESSIONS.length;
+      let restSlots = 0;
+      let openSlots = 0;
+
+      dates.forEach(d => {
+        const daySlots = (scheduleObj && scheduleObj.days && scheduleObj.days[d]) || {};
+        SESSIONS.forEach(sess => {
+          const slot = daySlots[sess] || {};
+          if (slot.isRest) {
+            restSlots += 1;
+          } else {
+            openSlots += 1;
+          }
+        });
+      });
+
+      const estimatedMonthPatients = Math.round(rule.weeklyPatients * (dates.length / 7));
+      const maxCapacityPatients = openSlots * MAX_PATIENTS_PER_SLOT;
+      const capacityShortage = maxCapacityPatients < estimatedMonthPatients;
+      const restTooFew = restSlots < rule.minRestSlots;
+
+      return {
+        rule,
+        totalSlots,
+        restSlots,
+        openSlots,
+        estimatedMonthPatients,
+        maxCapacityPatients,
+        capacityShortage,
+        restTooFew
+      };
+    }
+
+    function toggleSlotRest(dateStr, session, isRestChecked) {
+      const monthStr = document.getElementById('roster-month').value;
+      const sched = ensureMonthSchedule(monthStr);
+      if (sched.confirmed) {
+        alert('本月班表已確認鎖定，請先按「解除鎖定修改」再調整。');
+        renderRoster();
+        return;
+      }
+
+      const data = DB.load();
+      const daySlots = data.hiring.schedules[monthStr].days[dateStr];
+      if (!daySlots[session]) {
+        daySlots[session] = { isRest: false, 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] };
+      }
+      daySlots[session].isRest = !!isRestChecked;
+      if (isRestChecked) {
+        ROLES.forEach(r => {
+          daySlots[session][r] = [];
+        });
+      }
+
+      DB.save(data);
+      renderStaffCards();
+      renderRoster();
+    }
+
     function computeStaffMetrics(member, monthStr, scheduleObj, leaves) {
       const dates = getMonthDates(monthStr);
       let workDays = 0;
@@ -806,6 +974,7 @@
 
         SESSIONS.forEach(sess => {
           const slot = daySlots[sess] || {};
+          if (slot.isRest) return;
           const rolesToCheck = member.isDirector ? ROLES : [member.role];
           let assignedThisSession = false;
 
@@ -920,6 +1089,13 @@
         return;
       }
 
+      const slotCheck = (sched.days[dateStr] && sched.days[dateStr][session]) || {};
+      if (slotCheck.isRest) {
+        alert('此時段已設定為診所休息時段，請先取消休息再排班。');
+        renderRoster();
+        return;
+      }
+
       if (isStaffOnLeave(data.hiring.leaves, staffId, dateStr, session)) {
         alert('該人員於此時段已有請假或特殊狀況紀錄，無法排班！');
         renderRoster();
@@ -929,16 +1105,11 @@
       const freshData = DB.load();
       const targetSched = freshData.hiring.schedules[monthStr];
       if (!targetSched.days[dateStr]) {
-        targetSched.days[dateStr] = {
-          早診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] },
-          午診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] },
-          晚診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] }
-        };
+        targetSched.days[dateStr] = createEmptyDaySlots();
       }
 
       const slotObj = targetSched.days[dateStr][session];
       if (checked && staffId === DIRECTOR_ID) {
-        // 經營者同一時段只能擔任一個崗位，先清掉同段其他崗位的自己
         ROLES.forEach(r => {
           slotObj[r] = (slotObj[r] || []).filter(id => id !== DIRECTOR_ID);
         });
@@ -968,11 +1139,13 @@
       const data = DB.load();
       const sched = ensureMonthSchedule(monthStr);
       const dates = getMonthDates(monthStr);
+      const capInfo = analyzeMonthCapacity(monthStr, sched);
 
       let shortageCount = 0;
       dates.forEach(d => {
         SESSIONS.forEach(sess => {
           const slot = (sched.days[d] && sched.days[d][sess]) || {};
+          if (slot.isRest) return;
           ROLES.forEach(role => {
             const count = Array.isArray(slot[role]) ? slot[role].length : 0;
             if (count < 1) shortageCount += 1;
@@ -980,8 +1153,19 @@
         });
       });
 
+      const warnings = [];
+      if (capInfo.capacityShortage) {
+        warnings.push(`開放時段可容納 ${capInfo.maxCapacityPatients} 人，低於本月預估病患 ${capInfo.estimatedMonthPatients} 人（每時段上限 ${MAX_PATIENTS_PER_SLOT} 人）。`);
+      }
+      if (capInfo.restTooFew) {
+        warnings.push(`目前休息時段僅 ${capInfo.restSlots} 個，低於「${capInfo.rule.label}」模式每月最低 ${capInfo.rule.minRestSlots} 個休息時段。`);
+      }
       if (shortageCount > 0) {
-        const proceed = confirm(`目前尚有 ${shortageCount} 個「日期／時段／職務」未滿 1 人（低於最低需求）。仍要確認並發送班表嗎？`);
+        warnings.push(`尚有 ${shortageCount} 個開放時段／職務未滿 1 人。`);
+      }
+
+      if (warnings.length > 0) {
+        const proceed = confirm(`排班提醒：\n・${warnings.join('\n・')}\n\n仍要確認並發送班表嗎？`);
         if (!proceed) return;
       }
 
@@ -1042,6 +1226,52 @@
       }).join('');
     }
 
+    function renderCapacityPanel(monthStr, sched) {
+      const cap = analyzeMonthCapacity(monthStr, sched);
+      const panel = document.getElementById('capacity-summary-panel');
+
+      const alertMessages = [];
+      if (cap.capacityShortage) {
+        alertMessages.push(
+          `警示：目前開放看診時段共 ${cap.openSlots} 個（每時段最多 ${MAX_PATIENTS_PER_SLOT} 人，最大容納 ${cap.maxCapacityPatients} 人），不足以容納「${cap.rule.label}」模式當月預估約 ${cap.estimatedMonthPatients} 位病人（每週約 ${cap.rule.weeklyPatients} 人）。請減少休息時段或增加看診時段！`
+        );
+      }
+      if (cap.restTooFew) {
+        alertMessages.push(
+          `警示：目前設定休息時段為 ${cap.restSlots} 個，低於「${cap.rule.label}」模式每月最低休息時段限制（至少 ${cap.rule.minRestSlots} 個時段）。`
+        );
+      }
+
+      const alertHtml = alertMessages.length > 0
+        ? `<div class="alert-danger-box">・${alertMessages.join('<br>・')}</div>`
+        : `<div class="alert-ok-box">目前開放時段可容納 ${cap.maxCapacityPatients} 人（預估病患約 ${cap.estimatedMonthPatients} 人），且休息時段 ${cap.restSlots} 個已符合「${cap.rule.label}」最低 ${cap.rule.minRestSlots} 個時段規定。</div>`;
+
+      panel.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong>目前難度：${cap.rule.label}（每週約 ${cap.rule.weeklyPatients} 人／每月休息至少 ${cap.rule.minRestSlots} 個時段／單一時段上限 ${MAX_PATIENTS_PER_SLOT} 人）</strong>
+        </div>
+        <div class="capacity-stats">
+          <div class="cap-box">
+            <div class="cap-label">本月預估病人數</div>
+            <div class="cap-val">約 ${cap.estimatedMonthPatients} 人</div>
+          </div>
+          <div class="cap-box">
+            <div class="cap-label">開放時段可容納上限</div>
+            <div class="cap-val">${cap.maxCapacityPatients} 人</div>
+          </div>
+          <div class="cap-box">
+            <div class="cap-label">開放看診時段數</div>
+            <div class="cap-val">${cap.openSlots} / ${cap.totalSlots} 個</div>
+          </div>
+          <div class="cap-box">
+            <div class="cap-label">已設休息時段數</div>
+            <div class="cap-val">${cap.restSlots} 個（需 ≥ ${cap.rule.minRestSlots}）</div>
+          </div>
+        </div>
+        ${alertHtml}
+      `;
+    }
+
     function renderRoster() {
       const monthStr = document.getElementById('roster-month').value || currentMonth;
       const data = DB.load();
@@ -1049,6 +1279,8 @@
       const director = getDirectorMember();
       const sched = ensureMonthSchedule(monthStr);
       const dates = getMonthDates(monthStr);
+
+      renderCapacityPanel(monthStr, sched);
 
       const bannerEl = document.getElementById('roster-status-banner');
       const unlockBtn = document.getElementById('btn-unlock-roster');
@@ -1067,7 +1299,24 @@
         const daySlots = sched.days[d] || {};
 
         const sessionCells = SESSIONS.map(sess => {
-          const slotData = daySlots[sess] || {};
+          const slotData = daySlots[sess] || { isRest: false };
+          const isRest = !!slotData.isRest;
+
+          const restToggleHtml = `
+            <div class="rest-toggle-row">
+              <label style="display:flex; align-items:center; gap:5px; cursor:${sched.confirmed ? 'not-allowed' : 'pointer'};">
+                <input type="checkbox" ${isRest ? 'checked' : ''} ${sched.confirmed ? 'disabled' : ''}
+                  onchange="toggleSlotRest('${d}', '${sess}', this.checked)">
+                <span>設為休息時段</span>
+              </label>
+              <span style="color:var(--muted);">${isRest ? '休診' : `上限${MAX_PATIENTS_PER_SLOT}人`}</span>
+            </div>
+          `;
+
+          if (isRest) {
+            return `<td>${restToggleHtml}<div class="rest-cell-badge">此日此診次已設為休息時段</div></td>`;
+          }
+
           const directorActiveRole = getAssignedRoleInSlot(slotData, DIRECTOR_ID);
           const directorOnLeave = isStaffOnLeave(data.hiring.leaves, DIRECTOR_ID, d, sess);
 
@@ -1080,7 +1329,6 @@
               ? `<span class="slot-ok">已排 ${count} 人</span>`
               : `<span class="slot-warn">缺人(需≥1)</span>`;
 
-            // 經營者全能支援項目
             const dirChecked = assignedIds.includes(DIRECTOR_ID);
             const dirBlockedByOtherRole = !dirChecked && directorActiveRole !== null && directorActiveRole !== role;
             const dirDisabled = directorOnLeave || sched.confirmed || dirBlockedByOtherRole;
@@ -1122,7 +1370,7 @@
             `;
           }).join('');
 
-          return `<td>${roleBlocks}</td>`;
+          return `<td>${restToggleHtml}${roleBlocks}</td>`;
         }).join('');
 
         return `
