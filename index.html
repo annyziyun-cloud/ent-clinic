@@ -9,22 +9,24 @@
     .prologue-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 22px 24px;
-      margin-bottom: 24px;
+      border-radius: 12px;
+      padding: 24px 26px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     }
 
     .prologue-story {
-      font-size: 0.95rem;
-      line-height: 1.85;
+      font-size: 0.96rem;
+      line-height: 1.9;
       color: var(--text);
       margin-bottom: 14px;
     }
 
     .prologue-tip {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
+      line-height: 1.7;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
     .prologue-bar {
@@ -35,10 +37,20 @@
     }
 
     .prologue-status {
-      margin-top: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
       font-size: 0.88rem;
+      line-height: 1.7;
       color: var(--primary);
       font-weight: 600;
+    }
+
+    .prologue-meta {
+      margin-top: 4px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      font-weight: 400;
     }
   </style>
 </head>
@@ -58,18 +70,35 @@
   </nav>
 
   <main class="container">
-    <section class="prologue-card">
+    <section class="prologue-card" aria-label="森嶼耳鼻喉科診所序章">
       <h2 class="section-title" style="margin-top:0;">序章：推開森嶼的門</h2>
       <p class="prologue-story">
         森嶼耳鼻喉科診所的燈已經亮起，櫃檯前擺著整齊的掛號單，診間裡也等著第一聲問候。從今天起，這間小診所交到你手上了——你可以沉穩地當一位統籌大局的院長，也能在人手吃緊時親自披上白袍、坐進櫃檯或藥局支援，陪著大家走過每一季的春夏秋冬。
       </p>
       <p class="prologue-tip">
-        小提示：請填寫你想使用的院長稱呼或暱稱（例如「醬醬院長」）。儲存後，你會成為診所的經營者與全能支援職員，在排班表上可支援櫃台、護理師、藥劑師或醫師任一崗位。
+        小提示：請填寫你想使用的院長稱呼或暱稱（例如「醬醬院長」）。儲存後，你會成為診所的經營者與全能支援職員，在排班表上可支援櫃台、護理師、藥劑師或醫師任一崗位（同一時段限任一崗位）。
       </p>
+
       <div class="prologue-bar">
-        <input type="text" id="director-nickname-input" class="form-control" style="max-width:260px;" placeholder="請輸入你的院長暱稱">
+        <input
+          type="text"
+          id="director-nickname-input"
+          class="form-control"
+          style="max-width:260px;"
+          placeholder="請輸入你的院長暱稱"
+          aria-label="院長暱稱"
+          onkeydown="handleNicknameKeydown(event)"
+        >
         <button type="button" class="btn btn-primary" onclick="saveDirectorNickname()">開始經營（儲存暱稱）</button>
+        <button
+          type="button"
+          id="btn-clear-nickname"
+          class="btn btn-outline"
+          style="display:none;"
+          onclick="clearDirectorNickname()"
+        >清除暱稱</button>
       </div>
+
       <div id="director-status" class="prologue-status"></div>
     </section>
 
@@ -78,7 +107,7 @@
     <div class="role-grid">
       <a href="patient.html" class="role-card">
         <h2>病患端</h2>
-        <p>建立與切換數位健保卡、預約早／午／晚看診時段，查看回診提醒。</p>
+        <p>建立與切換數位健保卡、預約早／午／晚看診時段，並查看回診提醒。</p>
       </a>
 
       <a href="counter.html" class="role-card">
@@ -127,29 +156,67 @@
 
   <script src="js/db.js?v=8"></script>
   <script>
+    function getDifficultyTitle(fin) {
+      if (typeof DIFFICULTY_LEVELS !== 'undefined' && fin && DIFFICULTY_LEVELS[fin.difficulty]) {
+        return DIFFICULTY_LEVELS[fin.difficulty].label;
+      }
+      const cap = fin ? Number(fin.initialCapital || 0) : 300000;
+      if (cap >= 1000000) return '簡單模式';
+      if (cap >= 500000) return '普通模式';
+      return '困難模式';
+    }
+
     function renderDirectorStatus() {
+      if (typeof DB === 'undefined') return;
+
       const dir = DB.getDirector();
+      const fin = DB.getFinance();
       const input = document.getElementById('director-nickname-input');
+      const clearBtn = document.getElementById('btn-clear-nickname');
       const statusEl = document.getElementById('director-status');
       const name = (dir.nickname || '').trim();
 
+      const diffLabel = getDifficultyTitle(fin);
+      const balanceText = `NT$ ${Number(fin.cashBalance || 0).toLocaleString()}`;
+      const metaLine = `<div class="prologue-meta">目前開局難度：${diffLabel} ／ 診所現有可用資金：${balanceText}</div>`;
+
       if (name) {
         input.value = name;
-        statusEl.textContent = `歡迎回來，${name}！你已設定為森嶼經營者，可於「招募與排班」全能支援各崗位。`;
+        clearBtn.style.display = 'inline-flex';
+        statusEl.innerHTML = `歡迎回來，${name}！你已設定為森嶼經營者，可於「招募與排班」全能支援各崗位。${metaLine}`;
       } else {
-        statusEl.textContent = '尚未填寫暱稱（目前預設為「院長本人」全能支援）。';
+        input.value = '';
+        clearBtn.style.display = 'none';
+        statusEl.innerHTML = `尚未填寫暱稱（目前預設為「院長本人」全能支援）。${metaLine}`;
       }
     }
 
     function saveDirectorNickname() {
-      const val = document.getElementById('director-nickname-input').value.trim();
+      if (typeof DB === 'undefined') return;
+      const input = document.getElementById('director-nickname-input');
+      const val = input.value.trim();
       if (!val) {
         alert('請先輸入你的院長暱稱。');
+        input.focus();
         return;
       }
       DB.updateDirector({ nickname: val });
       renderDirectorStatus();
       alert(`已設定院長暱稱為「${val}」，歡迎開始經營森嶼耳鼻喉科診所！`);
+    }
+
+    function clearDirectorNickname() {
+      if (typeof DB === 'undefined') return;
+      if (!confirm('確定要清除目前設定的院長暱稱，改回預設「院長本人」嗎？')) return;
+      DB.updateDirector({ nickname: '' });
+      renderDirectorStatus();
+    }
+
+    function handleNicknameKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveDirectorNickname();
+      }
     }
 
     renderDirectorStatus();
