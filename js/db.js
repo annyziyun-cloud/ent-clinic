@@ -406,3 +406,164 @@ const MEDICINES = [
     defaultTiming: '必要時服用', note: '溶於冷開水小口慢飲，補充水分與電解質。', selfPayPrice: 120
   }
 ];
+
+// 固定應徵者資料池（共 30 位，供「招募與排班」一鍵隨機匯入 3 筆使用）
+const CANDIDATE_POOL = [
+  // 櫃台人員（8 位）
+  {
+    role: '櫃台', name: '林郁婷', phone: '0922-418-730', payType: '月薪', expectedPay: 36000,
+    avail: '早午晚皆可／週三晚不克', note: '曾任診所櫃檯 2 年，熟悉健保報到與批價收費',
+    score: 88, comment: '應對沉穩有禮貌，但每週三晚診無法排班。'
+  },
+  {
+    role: '櫃台', name: '陳思妤', phone: '0935-612-849', payType: '月薪', expectedPay: 35000,
+    avail: '早午晚皆可', note: '服務業背景，擅長安撫等候中的病患情緒',
+    score: 84, comment: '親和力高且晚診可配合，排班彈性佳。'
+  },
+  {
+    role: '櫃台', name: '黃冠霖', phone: '0961-209-415', payType: '時薪', expectedPay: 205,
+    avail: '僅限晚診與週末', note: '目前就讀醫務管理相關系所，打字與行政速度快',
+    score: 79, comment: '晚診戰力不錯，適合補晚班或尖峰時段。'
+  },
+  {
+    role: '櫃台', name: '周佩璇', phone: '0919-834-502', payType: '月薪', expectedPay: 41000,
+    avail: '僅限早午診', note: '有 4 年行政櫃檯經驗，重視流程規矩',
+    score: 91, comment: '分數最高但薪資較高且不上晚診，需評估班表需求。'
+  },
+  {
+    role: '櫃台', name: '鄭家豪', phone: '0978-520-196', payType: '時薪', expectedPay: 195,
+    avail: '早午皆可／週五晚可', note: '曾於社區藥局打工，對常見藥名有基本認識',
+    score: 75, comment: '態度誠懇踏實，適合先從支援班次開始觀察。'
+  },
+  {
+    role: '櫃台', name: '蔡宜蓁', phone: '0953-917-284', payType: '月薪', expectedPay: 36500,
+    avail: '早午晚皆可', note: '細心度高，帳目核對不容易出錯',
+    score: 86, comment: '細心可靠且全時段可排，是穩健的櫃台人選。'
+  },
+  {
+    role: '櫃台', name: '洪偉誠', phone: '0982-146-903', payType: '月薪', expectedPay: 34000,
+    avail: '早午晚皆可', note: '轉職投入醫療行政，學習意願強',
+    score: 72, comment: '反應不錯但缺乏診所實務，需多一點帶班時間。'
+  },
+  {
+    role: '櫃台', name: '謝雅筑', phone: '0928-773-618', payType: '時薪', expectedPay: 200,
+    avail: '午診與晚診可', note: '曾任補習班行政，擅長與家長及小朋友溝通',
+    score: 82, comment: '很會跟家長溝通，午晚診銜接順暢。'
+  },
+
+  // 護理師（8 位）
+  {
+    role: '護理師', name: '李佳蓉', phone: '0912-654-309', payType: '月薪', expectedPay: 45000,
+    avail: '早午晚皆可', note: '具護理師執照，曾任耳鼻喉科跟診 3 年，熟悉吸鼻涕與蒸氣操作',
+    score: 92, comment: '耳鼻喉科跟診經驗豐富，動作俐落且能配合晚診。'
+  },
+  {
+    role: '護理師', name: '王姿婷', phone: '0938-401-775', payType: '月薪', expectedPay: 43000,
+    avail: '早午皆可／週四晚不克', note: '具護理師執照，擅長安撫怕看醫生的幼童',
+    score: 87, comment: '對小朋友很有耐心，僅週四晚診需避開。'
+  },
+  {
+    role: '護理師', name: '張惠美', phone: '0965-890-124', payType: '時薪', expectedPay: 280,
+    avail: '僅限早診', note: '資深護理師，晨間時段穩定度高',
+    score: 85, comment: '早診表現穩定，但無法支援午診與晚診。'
+  },
+  {
+    role: '護理師', name: '劉怡君', phone: '0921-339-861', payType: '月薪', expectedPay: 44000,
+    avail: '早午晚皆可', note: '具護理師執照，曾任家醫科與小兒科門診',
+    score: 83, comment: '臨床判斷細膩，能快速掌握病患過敏與用藥狀況。'
+  },
+  {
+    role: '護理師', name: '吳宛諭', phone: '0971-582-437', payType: '時薪', expectedPay: 270,
+    avail: '午診與晚診可', note: '具護理師執照，配合度高、樂於支援',
+    score: 80, comment: '適合補午晚診人力缺口，溝通態度佳。'
+  },
+  {
+    role: '護理師', name: '許雅芬', phone: '0958-214-690', payType: '月薪', expectedPay: 48000,
+    avail: '早午皆可', note: '具護理師執照與病房經驗，薪資期望較高',
+    score: 89, comment: '專業度高但期望薪資偏高，需考量診所預算。'
+  },
+  {
+    role: '護理師', name: '陳怡伶', phone: '0986-702-511', payType: '月薪', expectedPay: 42000,
+    avail: '早午晚皆可', note: '應屆考取護理師執照，積極細心',
+    score: 77, comment: '新人潛力不錯，建議搭配資深人員一起排班。'
+  },
+  {
+    role: '護理師', name: '蘇美玲', phone: '0933-948-120', payType: '時薪', expectedPay: 260,
+    avail: '晚診可', note: '曾任診所兼職護理師，熟悉基本衛教',
+    score: 78, comment: '晚診可支援，能減輕晚間跟診壓力。'
+  },
+
+  // 藥劑師（7 位）
+  {
+    role: '藥劑師', name: '葉俊宏', phone: '0915-781-204', payType: '月薪', expectedPay: 68000,
+    avail: '早午晚皆可', note: '具藥師執照，熟悉基層診所處方核對與用藥叮嚀',
+    score: 90, comment: '核藥仔細且叮嚀清楚，全時段皆可配合。'
+  },
+  {
+    role: '藥劑師', name: '簡詩涵', phone: '0962-493-817', payType: '時薪', expectedPay: 450,
+    avail: '午診與晚診可', note: '具藥師執照，曾於健保藥局與診所支援',
+    score: 86, comment: '支援彈性高，特別適合午晚診時段。'
+  },
+  {
+    role: '藥劑師', name: '趙柏宇', phone: '0929-115-672', payType: '月薪', expectedPay: 72000,
+    avail: '僅限早午診', note: '具藥師執照，擅長慢性病與過敏用藥說明',
+    score: 88, comment: '專業度高，但晚診無法排班，需留意晚間人力。'
+  },
+  {
+    role: '藥劑師', name: '盧怡潔', phone: '0975-604-338', payType: '時薪', expectedPay: 430,
+    avail: '早診可', note: '具藥師執照，細心謹慎、準時可靠',
+    score: 81, comment: '早診表現穩健，適合固定早班支援。'
+  },
+  {
+    role: '藥劑師', name: '邱建銘', phone: '0951-827-946', payType: '月薪', expectedPay: 66000,
+    avail: '早午晚皆可／週二晚不克', note: '具藥師執照，溝通溫和、樂於解答病患疑問',
+    score: 85, comment: '衛教說明清晰，僅週二晚診需避開。'
+  },
+  {
+    role: '藥劑師', name: '鍾佳樺', phone: '0989-306-412', payType: '時薪', expectedPay: 420,
+    avail: '早午晚皆可', note: '具藥師執照，近期希望增加兼職班次',
+    score: 79, comment: '時間彈性大，適合用來填補零星班次空缺。'
+  },
+  {
+    role: '藥劑師', name: '曾馨儀', phone: '0936-579-185', payType: '月薪', expectedPay: 67000,
+    avail: '早午晚皆可', note: '具藥師執照，條理分明、藥品盤點確實',
+    score: 84, comment: '做事有條理，能把藥局秩序維持得很好。'
+  },
+
+  // 醫師（7 位）
+  {
+    role: '醫師', name: '沈明軒', phone: '0911-238-904', payType: '月薪', expectedPay: 140000,
+    avail: '早午晚皆可', note: '耳鼻喉科專科醫師，擅長鼻過敏、鼻竇炎與耳部診療',
+    score: 94, comment: '看診節奏明快且問診仔細，全時段皆可支援。'
+  },
+  {
+    role: '醫師', name: '何婉甄', phone: '0968-741-259', payType: '時薪', expectedPay: 1800,
+    avail: '午診與晚診可', note: '具耳鼻喉科臨床經驗，對兒童看診與安撫有心得',
+    score: 89, comment: '兒童看診親和力強，午晚診表現亮眼。'
+  },
+  {
+    role: '醫師', name: '廖志偉', phone: '0926-508-731', payType: '月薪', expectedPay: 150000,
+    avail: '僅限早午診', note: '資深門診醫師，診斷精準但晚間另有安排',
+    score: 91, comment: '經驗豐富但晚診無法排班，適合搭早午診。'
+  },
+  {
+    role: '醫師', name: '傅雅琪', phone: '0973-892-614', payType: '時薪', expectedPay: 1750,
+    avail: '早診與晚診可', note: '細心傾聽病患主訴，衛教說明清楚',
+    score: 86, comment: '病患回饋佳，可支援早診與晚診時段。'
+  },
+  {
+    role: '醫師', name: '江承翰', phone: '0956-419-827', payType: '月薪', expectedPay: 135000,
+    avail: '早午晚皆可／週六午不克', note: '處方開立严谨，重視過敏史與用藥安全',
+    score: 87, comment: '用藥安全意識高，僅週六午診需避開。'
+  },
+  {
+    role: '醫師', name: '彭佳雯', phone: '0984-627-350', payType: '時薪', expectedPay: 1700,
+    avail: '晚診可', note: '擅長急性呼吸道感染與喉嚨發炎處置',
+    score: 83, comment: '晚診支援度高，能分擔下班後看診人潮。'
+  },
+  {
+    role: '醫師', name: '羅國豪', phone: '0931-952-408', payType: '月薪', expectedPay: 138000,
+    avail: '早午晚皆可', note: '沉穩親切，擅長與各年齡層病患溝通',
+    score: 85, comment: '態度溫和穩重，排班配合度良好。'
+  }
+];
