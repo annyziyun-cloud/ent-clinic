@@ -247,7 +247,10 @@
           <label class="form-label" for="app-note">經歷或備註簡述</label>
           <input type="text" id="app-note" class="form-control" placeholder="例如：曾任診所櫃檯 2 年、熟悉健保報到">
         </div>
-        <button type="submit" class="btn btn-primary">加入應徵名單</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">加入應徵名單</button>
+          <button type="button" class="btn btn-outline" onclick="importRandomCandidates(3)">自動匯入（隨機 3 筆）</button>
+        </div>
       </form>
 
       <div class="filter-bar">
