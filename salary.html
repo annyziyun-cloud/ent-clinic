@@ -61,6 +61,13 @@
       padding: 18px 20px;
       margin-top: 16px;
     }
+
+    .diff-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
@@ -74,13 +81,14 @@
       <a href="sales.html">營收總計</a>
       <a href="salary.html" class="active">薪資與資金</a>
       <a href="hiring.html">招募與排班</a>
+      <a href="rules.html">遊玩須知</a>
     </div>
   </nav>
 
   <main class="container">
     <h1 class="page-title">診所資金、薪資核算與重開重置</h1>
 
-    <!-- 1. 診所資金總覽與起始資金設定 -->
+    <!-- 1. 診所資金總覽與開局難度 -->
     <h2 class="section-title">診所資金總覽</h2>
     <div id="capital-stats" class="stats-grid"></div>
 
@@ -97,17 +105,47 @@
       </div>
 
       <div class="reset-box">
-        <div style="font-weight:700; color:var(--danger); margin-bottom:6px;">重新遊玩／重置診所資料</div>
-        <div style="font-size:0.88rem; color:var(--text); margin-bottom:12px;">
-          按下重置後，先前所有的<strong>掛號／看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班表與發薪紀錄</strong>將全部清空，並將診所資金還原為上方設定的「起始金額」，方便重新開局遊玩。
+        <div style="font-weight:700; color:var(--danger); margin-bottom:6px;">選擇開局難度並一鍵重置（重新遊玩）</div>
+        <div style="font-size:0.88rem; color:var(--text); line-height:1.7;">
+          選擇下方難度後會立即清空先前所有的<strong>看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班與發薪紀錄</strong>，並將資金重設為對應起始金額：
+          <br>・<strong>困難模式（NT$ 300,000）</strong>：資金緊湊，建議院長親自支援各崗位節省人事支出。
+          <br>・<strong>普通模式（NT$ 500,000）</strong>：資金適中，適合穩健招募班底與排班營運。
+          <br>・<strong>簡單模式（NT$ 1,000,000）</strong>：資金充裕，可從容挑選人選與安排寬裕班表。
         </div>
-        <button type="button" class="btn btn-danger-outline btn-sm" onclick="handleResetClinic()">一鍵重置診所（重新遊玩）</button>
+        <div class="diff-btn-group">
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="resetWithDifficulty('hard', 300000)">困難重置（NT$ 300,000）</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetWithDifficulty('normal', 500000)">普通重置（NT$ 500,000）</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="resetWithDifficulty('easy', 1000000)">簡單重置（NT$ 1,000,000）</button>
+        </div>
       </div>
     </div>
 
     <hr class="divider">
 
-    <!-- 2. 每月 5 號薪資計算與手動發薪 -->
+    <!-- 2. 經營者（院長）薪資設定 -->
+    <h2 class="section-title">經營者（院長）薪資設定</h2>
+    <div class="sub-card">
+      <div class="form-grid" style="align-items:end; margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="dir-pay-type">院長薪資制度</label>
+          <select id="dir-pay-type" class="form-control">
+            <option value="月薪">月薪制</option>
+            <option value="時薪">時薪制</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="dir-base-pay">院長薪資金額（NT$，可設 0 不支薪）</label>
+          <input type="number" id="dir-base-pay" class="form-control" min="0" step="100" value="0">
+        </div>
+        <div>
+          <button type="button" class="btn btn-outline" onclick="saveDirectorPaySettings()">儲存院長薪資設定</button>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 3. 每月 5 號薪資計算與手動發薪 -->
     <h2 class="section-title">薪資計算與發放（每月 5 號發薪制度）</h2>
     <div class="filter-bar">
       <div class="form-group" style="margin-bottom:0;">
@@ -129,21 +167,22 @@
 
     <hr class="divider">
 
-    <!-- 3. 薪資發放歸檔紀錄 -->
+    <!-- 4. 薪資發放歸檔紀錄 -->
     <h2 class="section-title">薪資發放歷史歸檔</h2>
     <div id="payroll-history-list" class="record-list"></div>
   </main>
 
-  <script src="js/db.js?v=6"></script>
+  <script src="js/db.js?v=8"></script>
   <script>
+    const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
     const SESSION_HOURS = { '早診': 3, '午診': 3, '晚診': 2.5 };
+    const DIRECTOR_ID = 'director_owner';
 
     const todayStr = new Date().toISOString().split('T')[0];
     const currentMonthStr = todayStr.slice(0, 7);
     document.getElementById('payroll-month').value = currentMonthStr;
 
-    // 儲存每名人員當月手動調整的獎金／加減項（key: `${monthStr}_${staffId}`）
     const manualAdjustments = {};
 
     function getMonthDates(monthStr) {
@@ -159,7 +198,22 @@
       return dates;
     }
 
-    function computeStaffWorkStats(staffMember, monthStr, scheduleObj, leaves) {
+    function getAllPayableMembers() {
+      const data = DB.load();
+      const dir = data.director || {};
+      const dirName = (dir.nickname || '').trim() || '院長本人';
+      const directorMember = {
+        id: DIRECTOR_ID,
+        name: `${dirName}（院長）`,
+        role: '全能支援',
+        isDirector: true,
+        payType: dir.payType || '月薪',
+        basePay: Number(dir.basePay) || 0
+      };
+      return [directorMember, ...(data.hiring.staff || [])];
+    }
+
+    function computeStaffWorkStats(member, monthStr, scheduleObj, leaves) {
       const dates = getMonthDates(monthStr);
       const daysMap = (scheduleObj && scheduleObj.days) || {};
       let workDays = 0;
@@ -176,14 +230,21 @@
 
         SESSIONS.forEach(sess => {
           const slot = daySlots[sess] || {};
-          const assigned = Array.isArray(slot[staffMember.role]) ? slot[staffMember.role] : [];
-          if (assigned.includes(staffMember.id)) {
+          const rolesToCheck = member.isDirector ? ROLES : [member.role];
+          let assignedThisSession = false;
+
+          rolesToCheck.forEach(r => {
+            const assigned = Array.isArray(slot[r]) ? slot[r] : [];
+            if (assigned.includes(member.id)) assignedThisSession = true;
+          });
+
+          if (assignedThisSession) {
             workedToday = true;
             dayHours += SESSION_HOURS[sess] || 3;
             if (sess === '晚診') eveningCount += 1;
 
             const hasSpecial = (leaves || []).some(
-              lv => lv.staffId === staffMember.id &&
+              lv => lv.staffId === member.id &&
                     lv.type === '特殊狀況' &&
                     lv.date === d &&
                     (lv.session === '全天' || lv.session === sess)
@@ -216,22 +277,21 @@
       return { workDays, totalHours, eveningCount, maxStreak, fatigue, mood };
     }
 
-    function calculateMemberBasePay(staffMember, stats) {
-      if (staffMember.payType === '時薪') {
-        return Math.round((Number(staffMember.basePay) || 0) * stats.totalHours);
+    function calculateMemberBasePay(member, stats) {
+      if (member.payType === '時薪') {
+        return Math.round((Number(member.basePay) || 0) * stats.totalHours);
       }
-      return Number(staffMember.basePay) || 0;
+      return Number(member.basePay) || 0;
     }
 
-    function suggestBonus(staffMember, stats) {
-      // 心情值高且疲勞度低時，提供表現／全勤獎金建議（可手動修改）
+    function suggestBonus(member, stats) {
+      if (member.isDirector) return 0;
       if (stats.mood >= 85 && stats.fatigue <= 35 && stats.workDays > 0) {
-        return staffMember.payType === '月薪' ? 2000 : 500;
+        return member.payType === '月薪' ? 2000 : 500;
       }
       return 0;
     }
 
-    // ================= 1. 診所資金與重開重置 =================
     function getTotalRevenueCash() {
       return DB.getBookings()
         .filter(b => b.status === 'done')
@@ -249,18 +309,34 @@
       return history.reduce((sum, item) => sum + (Number(item.totalPaid) || 0), 0);
     }
 
+    function renderDirectorPayForm() {
+      const dir = DB.getDirector();
+      document.getElementById('dir-pay-type').value = dir.payType || '月薪';
+      document.getElementById('dir-base-pay').value = Number(dir.basePay) || 0;
+    }
+
+    function saveDirectorPaySettings() {
+      const payType = document.getElementById('dir-pay-type').value;
+      const basePay = Number(document.getElementById('dir-base-pay').value) || 0;
+      DB.updateDirector({ payType, basePay });
+      renderPayrollCalculator();
+      alert('已更新經營者（院長）薪資設定。');
+    }
+
     function renderCapitalStats() {
       const fin = DB.getFinance();
       document.getElementById('initial-capital-input').value = fin.initialCapital;
 
       const revCash = getTotalRevenueCash();
       const paidPayroll = getTotalPaidPayroll();
+      const diffInfo = DIFFICULTY_LEVELS[fin.difficulty];
+      const diffText = diffInfo ? `${diffInfo.label}（起始 NT$ ${diffInfo.capital.toLocaleString()}）` : `自訂起始 NT$ ${Number(fin.initialCapital).toLocaleString()}`;
 
       document.getElementById('capital-stats').innerHTML = `
         <div class="stat-card">
           <div class="stat-label">診所起始金額</div>
           <div class="stat-value">NT$ ${Number(fin.initialCapital).toLocaleString()}</div>
-          <div class="stat-sub">開局設定基準</div>
+          <div class="stat-sub">${diffText}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">累計櫃檯實收現金</div>
@@ -304,26 +380,26 @@
       alert('已依「起始金額 ＋ 櫃檯實收現金 － 已發薪資」重新同步現有資金。');
     }
 
-    function handleResetClinic() {
-      const cap = Number(document.getElementById('initial-capital-input').value) || DEFAULT_CAPITAL;
-      if (!confirm(`確定要重置整間診所嗎？\n這會清空所有看診紀錄、雇用人員、應徵資料、排班與發薪紀錄，並將資金重設為 NT$ ${cap.toLocaleString()}。`)) {
+    function resetWithDifficulty(diffKey, capAmount) {
+      const level = DIFFICULTY_LEVELS[diffKey] || { label: '自訂開局', capital: capAmount };
+      if (!confirm(`確定要以【${level.label}：NT$ ${capAmount.toLocaleString()}】重置整間診所嗎？\n這會清空所有看診紀錄、招募職缺、應徵名單、雇用人員、假單、排班與發薪紀錄。`)) {
         return;
       }
-      DB.resetClinic(cap);
+      DB.resetClinic(capAmount, diffKey);
       Object.keys(manualAdjustments).forEach(k => delete manualAdjustments[k]);
       renderCapitalStats();
+      renderDirectorPayForm();
       renderPayrollCalculator();
       renderPayrollHistory();
-      alert('診所資料已全部清空並重設為起始資金，可以開始新一輪遊玩！');
+      alert(`已切換至【${level.label}】，起始資金 NT$ ${capAmount.toLocaleString()}，可以開始新一輪經營！`);
     }
 
-    // ================= 2. 薪資計算與每月 5 號手動發薪 =================
-    function getAdjKey(monthStr, staffId) {
-      return `${monthStr}_${staffId}`;
+    function getAdjKey(monthStr, memberId) {
+      return `${monthStr}_${memberId}`;
     }
 
-    function getMemberAdjustment(monthStr, staffId, defaultBonus) {
-      const key = getAdjKey(monthStr, staffId);
+    function getMemberAdjustment(monthStr, memberId, defaultBonus) {
+      const key = getAdjKey(monthStr, memberId);
       if (typeof manualAdjustments[key] === 'number') {
         return manualAdjustments[key];
       }
@@ -331,27 +407,27 @@
       return defaultBonus;
     }
 
-    function updateAdjustment(monthStr, staffId, rawVal) {
-      const key = getAdjKey(monthStr, staffId);
+    function updateAdjustment(monthStr, memberId, rawVal) {
+      const key = getAdjKey(monthStr, memberId);
       manualAdjustments[key] = Number(rawVal) || 0;
       updateGrandTotalDisplay(monthStr);
     }
 
     function getPayrollRowsData(monthStr) {
       const data = DB.load();
-      const staff = data.hiring.staff || [];
+      const members = getAllPayableMembers();
       const sched = (data.hiring.schedules && data.hiring.schedules[monthStr]) || { days: {} };
       const leaves = data.hiring.leaves || [];
 
-      return staff.map(st => {
-        const stats = computeStaffWorkStats(st, monthStr, sched, leaves);
-        const baseCalculated = calculateMemberBasePay(st, stats);
-        const bonusSuggested = suggestBonus(st, stats);
-        const adjustment = getMemberAdjustment(monthStr, st.id, bonusSuggested);
+      return members.map(m => {
+        const stats = computeStaffWorkStats(m, monthStr, sched, leaves);
+        const baseCalculated = calculateMemberBasePay(m, stats);
+        const bonusSuggested = suggestBonus(m, stats);
+        const adjustment = getMemberAdjustment(monthStr, m.id, bonusSuggested);
         const finalPay = Math.max(0, baseCalculated + adjustment);
 
         return {
-          staff: st,
+          member: m,
           stats,
           baseCalculated,
           adjustment,
@@ -378,22 +454,16 @@
       const rows = getPayrollRowsData(monthStr);
       const listEl = document.getElementById('payroll-staff-list');
 
-      if (rows.length === 0) {
-        listEl.innerHTML = '<p class="empty-text">目前尚無已錄取職員，請先至「招募與排班」新增並錄取人員。</p>';
-        document.getElementById('payroll-grand-total').textContent = 'NT$ 0';
-        return;
-      }
-
       listEl.innerHTML = rows.map(r => {
-        const { staff, stats, baseCalculated, adjustment, finalPay } = r;
-        const payDesc = staff.payType === '時薪'
-          ? `時薪 NT$ ${Number(staff.basePay).toLocaleString()} × ${stats.totalHours} 小時（${stats.workDays} 天）`
-          : `固定月薪 NT$ ${Number(staff.basePay).toLocaleString()}（當月排班 ${stats.workDays} 天）`;
+        const { member, stats, baseCalculated, adjustment, finalPay } = r;
+        const payDesc = member.payType === '時薪'
+          ? `時薪 NT$ ${Number(member.basePay).toLocaleString()} × ${stats.totalHours} 小時（${stats.workDays} 天）`
+          : `固定月薪 NT$ ${Number(member.basePay).toLocaleString()}（當月排班 ${stats.workDays} 天）`;
 
         return `
           <div class="record-item">
             <div class="record-header">
-              <strong>${staff.name}（${staff.role}・${staff.payType}制）</strong>
+              <strong>${member.name}（${member.role}・${member.payType}制）</strong>
               <span class="badge">應發：NT$ ${finalPay.toLocaleString()}</span>
             </div>
             <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;">
@@ -409,7 +479,7 @@
                 <label class="form-label" style="font-size:0.8rem; margin-bottom:4px;">手動調整獎金／扣款</label>
                 <input type="number" class="form-control" style="min-height:36px; padding:6px 10px; font-size:0.88rem;"
                   step="100" value="${adjustment}"
-                  onchange="updateAdjustment('${monthStr}', '${staff.id}', this.value)">
+                  onchange="updateAdjustment('${monthStr}', '${member.id}', this.value)">
               </div>
               <div>
                 <div style="font-size:0.8rem; color:var(--muted);">發薪日制度</div>
@@ -431,7 +501,7 @@
       const monthStr = document.getElementById('payroll-month').value || currentMonthStr;
       const rows = getPayrollRowsData(monthStr);
       if (rows.length === 0) {
-        alert('目前沒有可發放薪資的職員。');
+        alert('目前沒有可發放薪資的人員。');
         return;
       }
 
@@ -457,9 +527,9 @@
         paidAt: new Date().toLocaleString('zh-Hant'),
         totalPaid,
         details: rows.map(r => ({
-          name: r.staff.name,
-          role: r.staff.role,
-          payType: r.staff.payType,
+          name: r.member.name,
+          role: r.member.role,
+          payType: r.member.payType,
           baseCalculated: r.baseCalculated,
           adjustment: r.adjustment,
           finalPay: r.finalPay
@@ -480,7 +550,6 @@
       alert(`已完成 ${monthStr}（每月 5 號發薪）薪資發放 NT$ ${totalPaid.toLocaleString()}，並已歸檔！`);
     }
 
-    // ================= 3. 薪資發放歷史歸檔 =================
     function renderPayrollHistory() {
       const history = DB.getFinance().payrollHistory || [];
       const el = document.getElementById('payroll-history-list');
@@ -513,6 +582,7 @@
     }
 
     renderCapitalStats();
+    renderDirectorPayForm();
     renderPayrollCalculator();
     renderPayrollHistory();
   </script>
