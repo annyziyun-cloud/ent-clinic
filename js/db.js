@@ -16,12 +16,43 @@ function switchTab(tabId, clickedBtn) {
 const DB_KEY = 'ent_clinic_db_v1';
 const DEFAULT_CAPITAL = 300000;
 const DEFAULT_NHI_POINTS = 500;
+const INITIAL_FATIGUE = 15;
+const INITIAL_MOOD = 100;
+const DEFAULT_COUPON_COST = 5000;
 
 const DIFFICULTY_LEVELS = {
   hard: { key: 'hard', label: '困難模式', capital: 300000 },
   normal: { key: 'normal', label: '普通模式', capital: 500000 },
   easy: { key: 'easy', label: '簡單模式', capital: 1000000 }
 };
+
+function createEmptyRewards() {
+  return {
+    performanceBonus: false, // 表現獎金（薪資 * 0.05，心情 +10%）
+    fiveDayLeave: false,     // 連續五日特休／長假（僅月薪制，心情 +10%、疲勞 -20%）
+    specialCoupon: false     // 特殊優惠券（餐食、美容，心情 +10%、疲勞 -15%）
+  };
+}
+
+function normalizeStaffMember(s) {
+  const basePay = Number(s.basePay) || 0;
+  const initExp = typeof s.initialExpectedPay === 'number' && s.initialExpectedPay > 0
+    ? s.initialExpectedPay
+    : (basePay > 0 ? basePay : (s.payType === '時薪' ? 200 : 36000));
+
+  return {
+    ...s,
+    basePay,
+    tenureMonths: typeof s.tenureMonths === 'number' ? s.tenureMonths : 0,
+    initialExpectedPay: initExp,
+    fatigue: typeof s.fatigue === 'number' ? Math.min(100, Math.max(0, s.fatigue)) : INITIAL_FATIGUE,
+    mood: typeof s.mood === 'number' ? Math.min(100, Math.max(0, s.mood)) : INITIAL_MOOD,
+    rewards: {
+      ...createEmptyRewards(),
+      ...(s.rewards && typeof s.rewards === 'object' ? s.rewards : {})
+    }
+  };
+}
 
 const DB = {
   createEmptyData() {
@@ -32,13 +63,19 @@ const DB = {
       director: {
         nickname: '',
         payType: '月薪',
-        basePay: 0
+        basePay: 0,
+        tenureMonths: 0,
+        initialExpectedPay: 0,
+        fatigue: INITIAL_FATIGUE,
+        mood: INITIAL_MOOD,
+        rewards: createEmptyRewards()
       },
       finance: {
         initialCapital: DEFAULT_CAPITAL,
         cashBalance: DEFAULT_CAPITAL,
         difficulty: 'hard',
         nhiPointsPerVisit: DEFAULT_NHI_POINTS,
+        couponCost: DEFAULT_COUPON_COST,
         payrollHistory: []
       },
       hiring: {
@@ -46,7 +83,8 @@ const DB = {
         applicants: [],
         staff: [],
         leaves: [],
-        schedules: {}
+        schedules: {},
+        resignations: []
       }
     };
   },
@@ -58,16 +96,25 @@ const DB = {
 
     try {
       const data = JSON.parse(raw);
+      const rawDir = (data.director && typeof data.director === 'object') ? data.director : {};
+      const rawStaff = Array.isArray(data.hiring && data.hiring.staff) ? data.hiring.staff : [];
+
       return {
         cards: Array.isArray(data.cards) ? data.cards : [],
         bookings: Array.isArray(data.bookings) ? data.bookings : [],
         patients: Array.isArray(data.patients) ? data.patients : [],
         director: {
-          nickname: (data.director && typeof data.director.nickname === 'string')
-            ? data.director.nickname : '',
-          payType: (data.director && data.director.payType) || '月薪',
-          basePay: (data.director && typeof data.director.basePay === 'number')
-            ? data.director.basePay : 0
+          nickname: typeof rawDir.nickname === 'string' ? rawDir.nickname : '',
+          payType: rawDir.payType || '月薪',
+          basePay: typeof rawDir.basePay === 'number' ? rawDir.basePay : 0,
+          tenureMonths: typeof rawDir.tenureMonths === 'number' ? rawDir.tenureMonths : 0,
+          initialExpectedPay: typeof rawDir.initialExpectedPay === 'number' ? rawDir.initialExpectedPay : 0,
+          fatigue: typeof rawDir.fatigue === 'number' ? Math.min(100, Math.max(0, rawDir.fatigue)) : INITIAL_FATIGUE,
+          mood: typeof rawDir.mood === 'number' ? Math.min(100, Math.max(0, rawDir.mood)) : INITIAL_MOOD,
+          rewards: {
+            ...createEmptyRewards(),
+            ...(rawDir.rewards && typeof rawDir.rewards === 'object' ? rawDir.rewards : {})
+          }
         },
         finance: {
           initialCapital: typeof (data.finance && data.finance.initialCapital) === 'number'
@@ -77,16 +124,19 @@ const DB = {
           difficulty: (data.finance && data.finance.difficulty) || 'hard',
           nhiPointsPerVisit: typeof (data.finance && data.finance.nhiPointsPerVisit) === 'number'
             ? data.finance.nhiPointsPerVisit : DEFAULT_NHI_POINTS,
+          couponCost: typeof (data.finance && data.finance.couponCost) === 'number'
+            ? data.finance.couponCost : DEFAULT_COUPON_COST,
           payrollHistory: Array.isArray(data.finance && data.finance.payrollHistory)
             ? data.finance.payrollHistory : []
         },
         hiring: {
           jobs: Array.isArray(data.hiring && data.hiring.jobs) ? data.hiring.jobs : [],
           applicants: Array.isArray(data.hiring && data.hiring.applicants) ? data.hiring.applicants : [],
-          staff: Array.isArray(data.hiring && data.hiring.staff) ? data.hiring.staff : [],
+          staff: rawStaff.map(normalizeStaffMember),
           leaves: Array.isArray(data.hiring && data.hiring.leaves) ? data.hiring.leaves : [],
           schedules: (data.hiring && typeof data.hiring.schedules === 'object' && data.hiring.schedules !== null)
-            ? data.hiring.schedules : {}
+            ? data.hiring.schedules : {},
+          resignations: Array.isArray(data.hiring && data.hiring.resignations) ? data.hiring.resignations : []
         }
       };
     } catch {
@@ -104,17 +154,33 @@ const DB = {
 
   updateDirector(updates) {
     const data = this.load();
-    data.director = { ...data.director, ...updates };
+    data.director = {
+      ...data.director,
+      ...updates,
+      rewards: {
+        ...createEmptyRewards(),
+        ...(data.director.rewards || {}),
+        ...((updates && updates.rewards) || {})
+      }
+    };
     this.save(data);
     return data.director;
   },
 
-  // 重置診所（保留院長暱稱與設定，清空看診、招募、人員、假單、排班與發薪，並依難度重設資金）
   resetClinic(newInitialCapital, difficultyKey) {
     const cap = Number(newInitialCapital) > 0 ? Number(newInitialCapital) : DEFAULT_CAPITAL;
     const prevDirector = this.getDirector();
     const fresh = this.createEmptyData();
-    fresh.director = prevDirector;
+    fresh.director = {
+      nickname: prevDirector.nickname || '',
+      payType: prevDirector.payType || '月薪',
+      basePay: Number(prevDirector.basePay) || 0,
+      tenureMonths: 0,
+      initialExpectedPay: Number(prevDirector.basePay) || 0,
+      fatigue: INITIAL_FATIGUE,
+      mood: INITIAL_MOOD,
+      rewards: createEmptyRewards()
+    };
     fresh.finance.initialCapital = cap;
     fresh.finance.cashBalance = cap;
     fresh.finance.difficulty = difficultyKey || (cap >= 1000000 ? 'easy' : cap >= 500000 ? 'normal' : 'hard');
@@ -257,6 +323,45 @@ const DB = {
     return maxNum + 1;
   }
 };
+
+// 計算薪水期待值（每滿 4 個月 *1.1 倍，上限 1.7 倍）
+function getExpectedPayMultiplier(tenureMonths) {
+  const months = Math.max(0, Number(tenureMonths) || 0);
+  const steps = Math.floor(months / 4);
+  return Math.min(1.7, Number(Math.pow(1.1, steps).toFixed(4)));
+}
+
+function getExpectedPayAmount(member) {
+  const baseInit = Number((member && member.initialExpectedPay) || (member && member.basePay) || 0);
+  const mult = getExpectedPayMultiplier(member && member.tenureMonths);
+  return Math.round(baseInit * mult);
+}
+
+// 計算當月已勾選獎勵的總心情增益（上限 +30%）與總疲勞減免（上限 -35%）
+function getRewardEffects(rewards, payType) {
+  const r = { ...createEmptyRewards(), ...(rewards || {}) };
+  let rawMoodGain = 0;
+  let rawFatigueRelief = 0;
+
+  if (r.performanceBonus) {
+    rawMoodGain += 10;
+  }
+  if (r.fiveDayLeave && payType !== '時薪') {
+    rawMoodGain += 10;
+    rawFatigueRelief += 20;
+  }
+  if (r.specialCoupon) {
+    rawMoodGain += 10;
+    rawFatigueRelief += 15;
+  }
+
+  return {
+    moodGain: Math.min(30, rawMoodGain),
+    fatigueRelief: Math.min(35, rawFatigueRelief),
+    rawMoodGain,
+    rawFatigueRelief
+  };
+}
 
 function generateSerialNumber() {
   let digits = '';
