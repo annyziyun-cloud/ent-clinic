@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>遊玩須知 - 森嶼耳鼻喉科診所</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <style>
+    .rules-nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .rule-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+
+    .rule-lead {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .rule-warm {
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.85;
+      margin-bottom: 12px;
+    }
+
+    .rule-list {
+      padding-left: 20px;
+      margin: 8px 0 14px;
+      line-height: 1.85;
+      font-size: 0.92rem;
+    }
+
+    .rule-list li {
+      margin-bottom: 6px;
+    }
+
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 0.88rem;
+      background: var(--surface);
+    }
+
+    .rule-table th,
+    .rule-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .rule-table th {
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    .quick-jump-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">森嶼耳鼻喉科診所</a>
+    <div class="nav-links">
+      <a href="index.html">大廳</a>
+      <a href="patient.html">病患端</a>
+      <a href="counter.html">櫃檯端</a>
+      <a href="doctor.html">醫師端</a>
+      <a href="sales.html">營收總計</a>
+      <a href="salary.html">薪資與資金</a>
+      <a href="hiring.html">招募與排班</a>
+      <a href="rules.html" class="active">遊玩須知</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">森嶼耳鼻喉科診所・完整遊玩須知</h1>
+
+    <div class="rules-nav-bar">
+      <button type="button" class="tab-btn active" onclick="switchTab('sec-intro', this)">起手式總覽</button>
+      <button type="button" class="tab-btn" onclick="switchTab('sec-capital', this)">1. 資金與重置</button>
+      <button type="button" class="tab-btn" onclick="switchTab('sec-hiring', this)">2. 招募、面試與排班</button>
+      <button type="button" class="tab-btn" onclick="switchTab('sec-clinic', this)">3. 掛號、看診與處方</button>
+      <button type="button" class="tab-btn" onclick="switchTab('sec-finance', this)">4. 結帳、營收與發薪</button>
+      <button type="button" class="tab-btn" onclick="switchTab('sec-roleplay', this)">5. 角色扮演玩法</button>
+    </div>
+
+    <!-- 起手式總覽 -->
+    <section id="sec-intro" class="tab-panel active">
+      <div class="rule-card">
+        <div class="rule-lead">歡迎來到森嶼耳鼻喉科診所</div>
+        <p class="rule-warm">
+          在森嶼，每一天都從安靜而溫暖的晨光開始。這裡有細心的櫃檯、專業的醫師與藥師，也有願意傾聽病患不舒服的護理團隊。<strong>不管你是一個人分飾多角，還是和朋友一起對戲</strong>，照著下面的步驟走，就能把這間小診所經營得有聲有色。
+        </p>
+        <ul class="rule-list">
+          <li><strong>第一步就先從「資金與重置」開始吧</strong>：確認手邊有多少診所起始資金（預設 <strong>NT$ 300,000</strong>），想開新局時可一鍵清空重來。</li>
+          <li><strong>第二步就先從「招募、面試與整月排班」開始吧</strong>：發布職缺、匯入或新增應徵者、依分數與需求挑人錄取、登錄假單並排定早午晚班表。</li>
+          <li><strong>第三步就先從「掛號、看診與處方」開始吧</strong>：幫病患辦數位健保卡與預約、櫃檯報到發號、醫師看診開立快篩／證明書／回診提醒與處方箋。</li>
+          <li><strong>第四步就先從「結帳、營收與每月 5 號發薪」開始吧</strong>：櫃檯收款出單、查看每日與月營收總計，最後在每月 5 號制度下完成發薪歸檔。</li>
+        </ul>
+        <div class="quick-jump-row">
+          <a href="salary.html" class="btn btn-primary btn-sm">前往：薪資與資金</a>
+          <a href="hiring.html" class="btn btn-outline btn-sm">前往：招募與排班</a>
+          <a href="patient.html" class="btn btn-outline btn-sm">前往：病患端</a>
+          <a href="sales.html" class="btn btn-outline btn-sm">前往：營收總計</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 資金與重置 -->
+    <section id="sec-capital" class="tab-panel">
+      <div class="rule-card">
+        <div class="rule-lead">第一步就先從「開局資金與重開重置」開始吧</div>
+        <p class="rule-warm">
+          經營診所就像替一盞小燈添油，先看清楚帳上有多少可用資金，再決定怎麼調度人力與開銷，心裡會踏實很多。
+        </p>
+        <ul class="rule-list">
+          <li><strong>起始資金與現有可用資金</strong>：系統預設診所起始金額為 <strong>NT$ 300,000</strong>（可依想玩的難度自由修改）。櫃檯結帳收到的現金會增加資金，每次發薪水則會從現有資金扣除。</li>
+          <li><strong>資金重新同步</strong>：若手動調整過起始金額或想核對帳目，可按下「依看診與發薪重新同步現有資金」。</li>
+          <li><strong>一鍵重置（重新遊玩）</strong>：當你想換一套玩法或重新開局時，按下「一鍵重置診所」並確認。系統會<strong>清空看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班與發薪紀錄</strong>，並將資金還原為起始金額。</li>
+        </ul>
+        <div class="quick-jump-row">
+          <a href="salary.html" class="btn btn-primary btn-sm">前往設定資金與重置</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 招募、面試與排班 -->
+    <section id="sec-hiring" class="tab-panel">
+      <div class="rule-card">
+        <div class="rule-lead">第二步就先從「刊登職缺、面試排序與排整月班表」開始吧</div>
+        <p class="rule-warm">
+          合適的夥伴能讓忙碌的門診變得從容；而一份顧及大家身心的班表，能讓整間診所走得更遠。
+        </p>
+        <ul class="rule-list">
+          <li><strong>職缺刊登</strong>：設定職務（<strong>櫃台、護理師、藥劑師、醫師</strong>）、薪資制度（<strong>月薪制／時薪制</strong>）與金額、需求人數、刊登起訖日與說明，按「發布職缺」開始招募。</li>
+          <li><strong>應徵名單、自動匯入與分數排序</strong>：可手動登錄應徵者，也可按「<strong>自動匯入（隨機 3 筆）</strong>」從 30 位預設候選人中隨機帶入 3 筆。安排面試後會顯示「<strong>已安排面試於 [日期] [時段] [職務]</strong>」；輸入外接 AI 分數與一兩句評語存檔後，系統會<strong>依分數由高至低排列</strong>。</li>
+          <li><strong>依分數與需求做判斷</strong>：最高分不一定最適合！若第一高分期望薪資超出預算或晚診無法配合，不妨挑出<strong>第二高分但更符合目前診間需求</strong>的人選，按下「確認錄取」即可轉入人員管理。</li>
+          <li><strong>假單與特殊狀況防呆</strong>：在人員管理登錄請假或特殊狀況（全天或早／午／晚診）後，排班時對應時段會自動鎖定，避免誤排。</li>
+          <li><strong>最低人力、台灣工時與狀態指標</strong>：每天分為<strong>早診（09:00–12:00）、午診（14:30–17:30）、晚診（18:30–21:00）</strong>，每個時段建議各排至少 <strong>1 位櫃台、1 位護理師、1 位藥劑師、1 位醫師</strong>（可多排不可少排）。月薪制建議單日不超過 <strong>8 小時</strong>、每月約 <strong>20～22 天</strong>；若<strong>連上超過 5 天</strong>或<strong>晚診班數過多</strong>，<strong>疲勞度</strong>會上升；避開特殊狀況則有助維持<strong>心情值</strong>。</li>
+          <li><strong>確認班表</strong>：排定後按「確認班表」鎖定，並顯示「<strong>班表已發送給對應職員</strong>」（需要時也可解除鎖定再修改）。</li>
+        </ul>
+        <div class="quick-jump-row">
+          <a href="hiring.html" class="btn btn-primary btn-sm">前往招募與排班管理</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 掛號、看診與處方 -->
+    <section id="sec-clinic" class="tab-panel">
+      <div class="rule-card">
+        <div class="rule-lead">第三步就先從「病患辦卡預約、櫃檯報到與醫師看診」開始吧</div>
+        <p class="rule-warm">
+          從病患走進大門的那一刻起，每一次問診與處置都在回應這份不舒服。
+        </p>
+        <ul class="rule-list">
+          <li><strong>病患端（`patient.html`）</strong>：核發與切換數位健保卡、預約早／午／晚診、查詢或修改／取消掛號；看診完成後若醫師有設定回診提醒，可直接在查詢頁「<strong>一鍵預約回診</strong>」。</li>
+          <li><strong>櫃檯端報到與建檔（`counter.html`）</strong>：核對預約、輸入健保卡號並區分「初診」或「複診」。初診會先填寫出生年月日、性別、血型、身高體重與過敏史；報到後依「<strong>日期＋時段</strong>」各自發放看診號碼。</li>
+          <li><strong>醫師端看診與開藥（`doctor.html`）</strong>：查看病患資料與<strong>過敏紅字警示</strong>；記錄今日<strong>耳溫</strong>與<strong>快篩結果</strong>，勾選症狀與耳鼻喉科處置（吸鼻涕、蒸氣治療、喉嚨塗藥、耳垢清除）；可勾選開立<strong>診斷證明書</strong>（加收 <strong>NT$ 150</strong>）與<strong>回診追蹤提醒</strong>；最後依 7 大分類與新手小提示挑選藥品並送出處方。</li>
+        </ul>
+        <div class="quick-jump-row">
+          <a href="patient.html" class="btn btn-outline btn-sm">前往病患端</a>
+          <a href="counter.html" class="btn btn-outline btn-sm">前往櫃檯端</a>
+          <a href="doctor.html" class="btn btn-primary btn-sm">前往醫師端</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 結帳、營收與發薪 -->
+    <section id="sec-finance" class="tab-panel">
+      <div class="rule-card">
+        <div class="rule-lead">第四步就先從「櫃檯結帳出單、查營收與每月 5 號發薪」開始吧</div>
+        <p class="rule-warm">
+          把每一筆收支算得清清楚楚，診所的日常運作就能穩穩向前。
+        </p>
+
+        <table class="rule-table">
+          <thead>
+            <tr>
+              <th>項目／規則</th>
+              <th>計算方式與說明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>櫃檯應收費用</strong></td>
+              <td>基本掛號費 <strong>NT$ 200</strong> ＋ 健保部分負擔 <strong>NT$ 50</strong> ＋ 自費項目金額 ＋ 診斷證明書費（有開立時 <strong>NT$ 150</strong>）。</td>
+            </tr>
+            <tr>
+              <td><strong>每日／月營收總計</strong></td>
+              <td>分為<strong>櫃檯實收現金</strong>與<strong>預估健保補助</strong>（以「看診人數 × 每人健保點數」計算，預設每人 <strong>500 點</strong>、<strong>1 點 = 1 元</strong>，可自行調整點數），兩者相加即為總營收。</td>
+            </tr>
+            <tr>
+              <td><strong>每月 5 號發薪制度</strong></td>
+              <td>於「薪資與資金」選擇結算月份，月薪制帶入月薪、時薪制依排班時數乘以時薪試算，並可依疲勞度／心情值或需求<strong>手動調整獎金／扣款</strong>。確認後按「<strong>發薪水</strong>」即可扣款並歸檔。</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="quick-jump-row">
+          <a href="counter.html" class="btn btn-outline btn-sm">前往櫃檯結帳</a>
+          <a href="sales.html" class="btn btn-outline btn-sm">前往營收總計</a>
+          <a href="salary.html" class="btn btn-primary btn-sm">前往薪資與資金</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 角色扮演玩法 -->
+    <section id="sec-roleplay" class="tab-panel">
+      <div class="rule-card">
+        <div class="rule-lead">第五步：單人分飾多角或揪人一起對戲的小建議</div>
+        <p class="rule-warm">
+          這套系統沒有死板的通關條件，最迷人的地方在於你可以自由切換視角，演一段屬於森嶼的小故事。
+        </p>
+        <ul class="rule-list">
+          <li><strong>一個人玩時</strong>：可以先當「院長與人資」把招募、排班、發薪與資金跑過一遍，再切回「病患／櫃檯／醫師」替幾位不同症狀的病患看診，最後到「營收總計」看看今天的成績。</li>
+          <li><strong>和朋友一起玩時</strong>：可以分工由一人負責「櫃檯＋營收／發薪」、另一人負責「醫師＋招募排班」，或是輪流扮演怕吸鼻涕的小朋友、忘記帶卡的初診病患與細心的跟診護理師。</li>
+          <li><strong>遇到想重來的時候</strong>：隨時可以到「薪資與資金」按下重置，把一切歸零重新開張。</li>
+        </ul>
+        <div class="quick-jump-row">
+          <a href="index.html" class="btn btn-primary btn-sm">回到診所大廳</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/db.js?v=7"></script>
+</body>
+</html>
