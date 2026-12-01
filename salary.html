@@ -38,9 +38,33 @@
       margin-top: 6px;
     }
 
+    .reward-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+
+    .reward-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .reward-check-item.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
     .payroll-row {
       display: grid;
-      grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr auto;
+      grid-template-columns: 1.4fr 1.4fr 1.2fr 1.2fr;
       gap: 12px;
       align-items: center;
       margin-top: 14px;
@@ -68,6 +92,28 @@
       gap: 10px;
       margin-top: 10px;
     }
+
+    .state-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+    }
+
+    .state-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .state-tag.warn {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -89,7 +135,7 @@
     <h1 class="page-title">診所資金、薪資核算與重開重置</h1>
 
     <!-- 1. 診所資金總覽與開局難度 -->
-    <h2 class="section-title">診所資金總覽</h2>
+    <h2 class="section-title">診所資金與福利單價設定</h2>
     <div id="capital-stats" class="stats-grid"></div>
 
     <div class="sub-card">
@@ -98,19 +144,23 @@
           <label class="form-label" for="initial-capital-input">診所起始金額（NT$）</label>
           <input type="number" id="initial-capital-input" class="form-control" min="0" step="1000" value="300000">
         </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="coupon-cost-input">特殊優惠券（餐食、美容）單份金額（NT$）</label>
+          <input type="number" id="coupon-cost-input" class="form-control" min="0" step="100" value="5000">
+        </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline" onclick="updateInitialCapital()">更新起始資金設定</button>
-          <button type="button" class="btn btn-primary" onclick="syncClinicCashFromRecords()">依看診與發薪重新同步現有資金</button>
+          <button type="button" class="btn btn-outline" onclick="updateFinanceSettings()">儲存資金與優惠券設定</button>
+          <button type="button" class="btn btn-primary" onclick="syncClinicCashFromRecords()">重新同步現有資金</button>
         </div>
       </div>
 
       <div class="reset-box">
         <div style="font-weight:700; color:var(--danger); margin-bottom:6px;">選擇開局難度並一鍵重置（重新遊玩）</div>
         <div style="font-size:0.88rem; color:var(--text); line-height:1.7;">
-          選擇下方難度後會立即清空先前所有的<strong>看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班與發薪紀錄</strong>，並將資金重設為對應起始金額：
-          <br>・<strong>困難模式（NT$ 300,000）</strong>：資金緊湊，建議院長親自支援各崗位節省人事支出。
-          <br>・<strong>普通模式（NT$ 500,000）</strong>：資金適中，適合穩健招募班底與排班營運。
-          <br>・<strong>簡單模式（NT$ 1,000,000）</strong>：資金充裕，可從容挑選人選與安排寬裕班表。
+          選擇下方難度後會立即清空先前所有的<strong>看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班、辭職信與發薪紀錄</strong>，並將資金重設為對應起始金額：
+          <br>・<strong>困難模式（NT$ 300,000）</strong>：每週約 270 人，每月休息至少 18 個時段，建議院長親自支援各崗位節省人事支出。
+          <br>・<strong>普通模式（NT$ 500,000）</strong>：每週約 150 人，每月休息至少 10 個時段，適合穩健招募班底與排班營運。
+          <br>・<strong>簡單模式（NT$ 1,000,000）</strong>：每週約 80 人，每月休息至少 6 個時段，資金充裕可從容挑選人選與安排班表。
         </div>
         <div class="diff-btn-group">
           <button type="button" class="btn btn-danger-outline btn-sm" onclick="resetWithDifficulty('hard', 300000)">困難重置（NT$ 300,000）</button>
@@ -145,8 +195,11 @@
 
     <hr class="divider">
 
-    <!-- 3. 每月 5 號薪資計算與手動發薪 -->
-    <h2 class="section-title">薪資計算與發放（每月 5 號發薪制度）</h2>
+    <!-- 3. 每月 5 號薪資計算、獎勵與發薪 -->
+    <h2 class="section-title">薪資計算、每月獎勵與發放（每月 5 號發薪制度）</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+      每樣獎勵每月每人限領 1 份，可同時搭配，每月合計最高恢復 <strong>+30% 心情值</strong>、<strong>-35% 疲勞度</strong>。按下「發薪水」後會推進 1 個月（在職月數 +1，每滿 4 個月薪水期待值 ×1.1 倍，上限 1.7 倍），並更新延續至下個月的疲勞度與心情值；若心情值低於 30%，有 80% 機率觸發辭職信。
+    </p>
     <div class="filter-bar">
       <div class="form-group" style="margin-bottom:0;">
         <label class="form-label" for="payroll-month">結算月份</label>
@@ -159,7 +212,7 @@
 
     <div class="sub-card" style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
       <div>
-        <div style="font-size:0.88rem; color:var(--muted);">本期預計發放薪資總額（每月 5 號發薪）</div>
+        <div style="font-size:0.88rem; color:var(--muted);">本期預計發放薪資與獎勵總額（每月 5 號發薪）</div>
         <div id="payroll-grand-total" style="font-size:1.5rem; font-weight:700; color:var(--primary);">NT$ 0</div>
       </div>
       <button type="button" id="btn-pay-salary" class="btn btn-primary" onclick="executePayroll()">發薪水（每月 5 號發薪歸檔）</button>
@@ -172,7 +225,7 @@
     <div id="payroll-history-list" class="record-list"></div>
   </main>
 
-  <script src="js/db.js?v=8"></script>
+  <script src="js/db.js?v=9"></script>
   <script>
     const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
@@ -208,88 +261,112 @@
         role: '全能支援',
         isDirector: true,
         payType: dir.payType || '月薪',
-        basePay: Number(dir.basePay) || 0
+        basePay: Number(dir.basePay) || 0,
+        tenureMonths: Number(dir.tenureMonths) || 0,
+        initialExpectedPay: Number(dir.initialExpectedPay) || Number(dir.basePay) || 0,
+        fatigue: typeof dir.fatigue === 'number' ? dir.fatigue : 15,
+        mood: typeof dir.mood === 'number' ? dir.mood : 100,
+        rewards: { ...createEmptyRewards(), ...(dir.rewards || {}) }
       };
       return [directorMember, ...(data.hiring.staff || [])];
     }
 
-    function computeStaffWorkStats(member, monthStr, scheduleObj, leaves) {
+    function simulateMemberMonth(member, monthStr, scheduleObj, couponCost) {
       const dates = getMonthDates(monthStr);
       const daysMap = (scheduleObj && scheduleObj.days) || {};
+
+      let fatigue = typeof member.fatigue === 'number' ? member.fatigue : 15;
+      let mood = typeof member.mood === 'number' ? member.mood : 100;
+
       let workDays = 0;
       let totalHours = 0;
       let eveningCount = 0;
-      let maxStreak = 0;
+      let abnormalDays = 0;
       let streak = 0;
-      let specialHitCount = 0;
 
       dates.forEach(d => {
         const daySlots = daysMap[d] || {};
-        let workedToday = false;
+        let slotsToday = 0;
         let dayHours = 0;
 
         SESSIONS.forEach(sess => {
           const slot = daySlots[sess] || {};
+          if (slot.isRest) return;
           const rolesToCheck = member.isDirector ? ROLES : [member.role];
-          let assignedThisSession = false;
-
+          let workedSlot = false;
           rolesToCheck.forEach(r => {
-            const assigned = Array.isArray(slot[r]) ? slot[r] : [];
-            if (assigned.includes(member.id)) assignedThisSession = true;
+            const arr = Array.isArray(slot[r]) ? slot[r] : [];
+            if (arr.includes(member.id)) workedSlot = true;
           });
-
-          if (assignedThisSession) {
-            workedToday = true;
+          if (workedSlot) {
+            slotsToday += 1;
             dayHours += SESSION_HOURS[sess] || 3;
             if (sess === '晚診') eveningCount += 1;
-
-            const hasSpecial = (leaves || []).some(
-              lv => lv.staffId === member.id &&
-                    lv.type === '特殊狀況' &&
-                    lv.date === d &&
-                    (lv.session === '全天' || lv.session === sess)
-            );
-            if (hasSpecial) specialHitCount += 1;
           }
         });
 
         totalHours += dayHours;
-        if (workedToday) {
+
+        if (slotsToday > 0) {
           workDays += 1;
           streak += 1;
-          if (streak > maxStreak) maxStreak = streak;
+          const isOverStreak = streak > 5;
+          const isOverSlots = slotsToday > 2;
+          if (isOverStreak || isOverSlots) abnormalDays += 1;
+
+          let fatigueGain = 0;
+          if (isOverStreak) {
+            fatigueGain = slotsToday * 5;
+          } else if (isOverSlots) {
+            fatigueGain = 2 + (slotsToday - 2) * 5;
+          } else {
+            fatigueGain = slotsToday * 1;
+          }
+          fatigue = Math.min(100, Math.max(0, fatigue + fatigueGain));
         } else {
           streak = 0;
+          fatigue = Math.min(100, Math.max(0, fatigue - 3));
+        }
+
+        if (fatigue > 70) {
+          mood = Math.max(0, mood - 5);
         }
       });
 
-      let fatigue = 15;
-      if (maxStreak > 5) fatigue += (maxStreak - 5) * 18;
-      if (eveningCount > 6) fatigue += (eveningCount - 6) * 6;
-      fatigue = Math.min(100, Math.max(0, fatigue));
+      const basePayAmount = member.payType === '時薪'
+        ? Math.round((Number(member.basePay) || 0) * totalHours)
+        : (Number(member.basePay) || 0);
 
-      let mood = 90;
-      if (maxStreak > 5) mood -= (maxStreak - 5) * 15;
-      if (eveningCount > 8) mood -= (eveningCount - 8) * 5;
-      mood -= specialHitCount * 20;
-      mood = Math.min(100, Math.max(0, mood));
-
-      return { workDays, totalHours, eveningCount, maxStreak, fatigue, mood };
-    }
-
-    function calculateMemberBasePay(member, stats) {
-      if (member.payType === '時薪') {
-        return Math.round((Number(member.basePay) || 0) * stats.totalHours);
+      const expectedPay = getExpectedPayAmount(member);
+      const belowExpected = !member.isDirector && expectedPay > 0 && basePayAmount < expectedPay;
+      if (belowExpected) {
+        mood = Math.max(0, mood - 10);
       }
-      return Number(member.basePay) || 0;
-    }
 
-    function suggestBonus(member, stats) {
-      if (member.isDirector) return 0;
-      if (stats.mood >= 85 && stats.fatigue <= 35 && stats.workDays > 0) {
-        return member.payType === '月薪' ? 2000 : 500;
-      }
-      return 0;
+      const r = { ...createEmptyRewards(), ...(member.rewards || {}) };
+      const perfBonusAmount = r.performanceBonus ? Math.round(basePayAmount * 0.05) : 0;
+      const couponAmount = r.specialCoupon ? (Number(couponCost) || DEFAULT_COUPON_COST) : 0;
+      const rewardCost = perfBonusAmount + couponAmount;
+
+      const rewardFx = getRewardEffects(r, member.payType);
+      const finalFatigue = Math.min(100, Math.max(0, fatigue - rewardFx.fatigueRelief));
+      const finalMood = Math.min(100, Math.max(0, mood + rewardFx.moodGain));
+
+      return {
+        workDays,
+        totalHours,
+        eveningCount,
+        abnormalDays,
+        basePayAmount,
+        expectedPay,
+        belowExpected,
+        perfBonusAmount,
+        couponAmount,
+        rewardCost,
+        rewardFx,
+        finalFatigue,
+        finalMood
+      };
     }
 
     function getTotalRevenueCash() {
@@ -318,7 +395,9 @@
     function saveDirectorPaySettings() {
       const payType = document.getElementById('dir-pay-type').value;
       const basePay = Number(document.getElementById('dir-base-pay').value) || 0;
-      DB.updateDirector({ payType, basePay });
+      const dir = DB.getDirector();
+      const initExp = dir.initialExpectedPay > 0 ? dir.initialExpectedPay : basePay;
+      DB.updateDirector({ payType, basePay, initialExpectedPay: initExp });
       renderPayrollCalculator();
       alert('已更新經營者（院長）薪資設定。');
     }
@@ -326,11 +405,14 @@
     function renderCapitalStats() {
       const fin = DB.getFinance();
       document.getElementById('initial-capital-input').value = fin.initialCapital;
+      document.getElementById('coupon-cost-input').value = fin.couponCost || DEFAULT_COUPON_COST;
 
       const revCash = getTotalRevenueCash();
       const paidPayroll = getTotalPaidPayroll();
       const diffInfo = DIFFICULTY_LEVELS[fin.difficulty];
-      const diffText = diffInfo ? `${diffInfo.label}（起始 NT$ ${diffInfo.capital.toLocaleString()}）` : `自訂起始 NT$ ${Number(fin.initialCapital).toLocaleString()}`;
+      const diffText = diffInfo
+        ? `${diffInfo.label}（起始 NT$ ${diffInfo.capital.toLocaleString()}）`
+        : `自訂起始 NT$ ${Number(fin.initialCapital).toLocaleString()}`;
 
       document.getElementById('capital-stats').innerHTML = `
         <div class="stat-card">
@@ -356,20 +438,23 @@
       `;
     }
 
-    function updateInitialCapital() {
-      const val = Number(document.getElementById('initial-capital-input').value);
-      if (isNaN(val) || val < 0) {
-        alert('請輸入有效的起始金額。');
+    function updateFinanceSettings() {
+      const capVal = Number(document.getElementById('initial-capital-input').value);
+      const couponVal = Number(document.getElementById('coupon-cost-input').value);
+      if (isNaN(capVal) || capVal < 0 || isNaN(couponVal) || couponVal < 0) {
+        alert('請輸入有效的金額。');
         return;
       }
       const fin = DB.getFinance();
-      const diff = val - Number(fin.initialCapital || 0);
+      const diffCap = capVal - Number(fin.initialCapital || 0);
       DB.updateFinance({
-        initialCapital: val,
-        cashBalance: Number(fin.cashBalance || 0) + diff
+        initialCapital: capVal,
+        cashBalance: Number(fin.cashBalance || 0) + diffCap,
+        couponCost: couponVal
       });
       renderCapitalStats();
-      alert('已更新診所起始金額設定。');
+      renderPayrollCalculator();
+      alert('已更新診所起始金額與特殊優惠券單價。');
     }
 
     function syncClinicCashFromRecords() {
@@ -377,12 +462,12 @@
       const syncedBalance = Number(fin.initialCapital || 0) + getTotalRevenueCash() - getTotalPaidPayroll();
       DB.updateFinance({ cashBalance: syncedBalance });
       renderCapitalStats();
-      alert('已依「起始金額 ＋ 櫃檯實收現金 － 已發薪資」重新同步現有資金。');
+      alert('已重新同步診所現有可用資金。');
     }
 
     function resetWithDifficulty(diffKey, capAmount) {
       const level = DIFFICULTY_LEVELS[diffKey] || { label: '自訂開局', capital: capAmount };
-      if (!confirm(`確定要以【${level.label}：NT$ ${capAmount.toLocaleString()}】重置整間診所嗎？\n這會清空所有看診紀錄、招募職缺、應徵名單、雇用人員、假單、排班與發薪紀錄。`)) {
+      if (!confirm(`確定要以【${level.label}：NT$ ${capAmount.toLocaleString()}】重置整間診所嗎？\n這會清空所有看診紀錄、招募職缺、應徵名單、雇用人員、假單、排班、辭職信與發薪紀錄。`)) {
         return;
       }
       DB.resetClinic(capAmount, diffKey);
@@ -394,17 +479,27 @@
       alert(`已切換至【${level.label}】，起始資金 NT$ ${capAmount.toLocaleString()}，可以開始新一輪經營！`);
     }
 
+    function toggleMemberReward(memberId, rewardKey, checked) {
+      const data = DB.load();
+      if (memberId === DIRECTOR_ID) {
+        const nextR = { ...createEmptyRewards(), ...(data.director.rewards || {}), [rewardKey]: !!checked };
+        data.director.rewards = nextR;
+      } else {
+        const st = (data.hiring.staff || []).find(s => s.id === memberId);
+        if (!st) return;
+        st.rewards = { ...createEmptyRewards(), ...(st.rewards || {}), [rewardKey]: !!checked };
+      }
+      DB.save(data);
+      renderPayrollCalculator();
+    }
+
     function getAdjKey(monthStr, memberId) {
       return `${monthStr}_${memberId}`;
     }
 
-    function getMemberAdjustment(monthStr, memberId, defaultBonus) {
+    function getMemberAdjustment(monthStr, memberId) {
       const key = getAdjKey(monthStr, memberId);
-      if (typeof manualAdjustments[key] === 'number') {
-        return manualAdjustments[key];
-      }
-      manualAdjustments[key] = defaultBonus;
-      return defaultBonus;
+      return typeof manualAdjustments[key] === 'number' ? manualAdjustments[key] : 0;
     }
 
     function updateAdjustment(monthStr, memberId, rawVal) {
@@ -417,34 +512,32 @@
       const data = DB.load();
       const members = getAllPayableMembers();
       const sched = (data.hiring.schedules && data.hiring.schedules[monthStr]) || { days: {} };
-      const leaves = data.hiring.leaves || [];
+      const couponCost = Number(data.finance.couponCost) || DEFAULT_COUPON_COST;
 
       return members.map(m => {
-        const stats = computeStaffWorkStats(m, monthStr, sched, leaves);
-        const baseCalculated = calculateMemberBasePay(m, stats);
-        const bonusSuggested = suggestBonus(m, stats);
-        const adjustment = getMemberAdjustment(monthStr, m.id, bonusSuggested);
-        const finalPay = Math.max(0, baseCalculated + adjustment);
+        const sim = simulateMemberMonth(m, monthStr, sched, couponCost);
+        const adjustment = getMemberAdjustment(monthStr, m.id);
+        const totalMemberPayout = Math.max(0, sim.basePayAmount + sim.rewardCost + adjustment);
 
         return {
           member: m,
-          stats,
-          baseCalculated,
+          sim,
           adjustment,
-          finalPay
+          totalMemberPayout
         };
       });
     }
 
     function updateGrandTotalDisplay(monthStr) {
       const rows = getPayrollRowsData(monthStr);
-      const total = rows.reduce((sum, r) => sum + r.finalPay, 0);
+      const total = rows.reduce((sum, r) => sum + r.totalMemberPayout, 0);
       document.getElementById('payroll-grand-total').textContent = `NT$ ${total.toLocaleString()}`;
     }
 
     function renderPayrollCalculator() {
       const monthStr = document.getElementById('payroll-month').value || currentMonthStr;
       const fin = DB.getFinance();
+      const couponCost = Number(fin.couponCost) || DEFAULT_COUPON_COST;
       const alreadyPaid = (fin.payrollHistory || []).some(p => p.month === monthStr);
 
       document.getElementById('payroll-month-badge').innerHTML = alreadyPaid
@@ -455,28 +548,61 @@
       const listEl = document.getElementById('payroll-staff-list');
 
       listEl.innerHTML = rows.map(r => {
-        const { member, stats, baseCalculated, adjustment, finalPay } = r;
-        const payDesc = member.payType === '時薪'
-          ? `時薪 NT$ ${Number(member.basePay).toLocaleString()} × ${stats.totalHours} 小時（${stats.workDays} 天）`
-          : `固定月薪 NT$ ${Number(member.basePay).toLocaleString()}（當月排班 ${stats.workDays} 天）`;
+        const { member, sim, adjustment, totalMemberPayout } = r;
+        const rewards = { ...createEmptyRewards(), ...(member.rewards || {}) };
+        const isHourly = member.payType === '時薪';
+        const perfEst = Math.round(sim.basePayAmount * 0.05);
+
+        const payDesc = isHourly
+          ? `時薪 NT$ ${Number(member.basePay).toLocaleString()} × ${sim.totalHours}h（${sim.workDays} 天）`
+          : `固定月薪 NT$ ${Number(member.basePay).toLocaleString()}（排班 ${sim.workDays} 天）`;
+
+        const expText = member.isDirector
+          ? '院長支援'
+          : `在職 ${member.tenureMonths} 月／期待薪資 NT$ ${sim.expectedPay.toLocaleString()}${sim.belowExpected ? '（低於期待：心情 -10%）' : ''}`;
 
         return `
           <div class="record-item">
             <div class="record-header">
               <strong>${member.name}（${member.role}・${member.payType}制）</strong>
-              <span class="badge">應發：NT$ ${finalPay.toLocaleString()}</span>
+              <span class="badge">本期實發：NT$ ${totalMemberPayout.toLocaleString()}</span>
             </div>
-            <div style="font-size:0.88rem; color:var(--muted); margin-top:4px;">
-              ${payDesc} ／ 疲勞度：<strong>${stats.fatigue}</strong> ／ 心情值：<strong>${stats.mood}</strong>
+            <div style="font-size:0.86rem; color:var(--muted); margin-top:4px;">
+              ${payDesc} ／ ${expText}
+            </div>
+            <div class="state-badges">
+              <span class="state-tag ${sim.finalFatigue > 70 ? 'warn' : ''}">結算疲勞度：<strong>${sim.finalFatigue}%</strong></span>
+              <span class="state-tag ${sim.finalMood < 30 ? 'warn' : ''}">結算心情值：<strong>${sim.finalMood}%</strong></span>
+              <span class="state-tag">獎勵增益：心情 +${sim.rewardFx.moodGain}% / 疲勞 -${sim.rewardFx.fatigueRelief}%（上限 +30% / -35%）</span>
+            </div>
+
+            <div class="reward-checks">
+              <label class="reward-check-item">
+                <input type="checkbox" ${rewards.performanceBonus ? 'checked' : ''}
+                  onchange="toggleMemberReward('${member.id}', 'performanceBonus', this.checked)">
+                <span>表現獎金（NT$ ${perfEst.toLocaleString()}，0.05倍／心情 +10%）</span>
+              </label>
+
+              <label class="reward-check-item ${isHourly ? 'disabled' : ''}" title="${isHourly ? '時薪制不適用連續五日特休' : ''}">
+                <input type="checkbox" ${rewards.fiveDayLeave && !isHourly ? 'checked' : ''} ${isHourly ? 'disabled' : ''}
+                  onchange="toggleMemberReward('${member.id}', 'fiveDayLeave', this.checked)">
+                <span>連續五日特休${isHourly ? '（時薪不適用）' : '（心情 +10%、疲勞 -20%）'}</span>
+              </label>
+
+              <label class="reward-check-item">
+                <input type="checkbox" ${rewards.specialCoupon ? 'checked' : ''}
+                  onchange="toggleMemberReward('${member.id}', 'specialCoupon', this.checked)">
+                <span>特殊優惠券餐食/美容（NT$ ${couponCost.toLocaleString()}／心情 +10%、疲勞 -15%）</span>
+              </label>
             </div>
 
             <div class="payroll-row">
               <div>
-                <div style="font-size:0.8rem; color:var(--muted);">系統試算本薪</div>
-                <strong>NT$ ${baseCalculated.toLocaleString()}</strong>
+                <div style="font-size:0.8rem; color:var(--muted);">本薪＋獎勵支出</div>
+                <strong>NT$ ${(sim.basePayAmount + sim.rewardCost).toLocaleString()}</strong>
               </div>
               <div>
-                <label class="form-label" style="font-size:0.8rem; margin-bottom:4px;">手動調整獎金／扣款</label>
+                <label class="form-label" style="font-size:0.8rem; margin-bottom:4px;">手動加減項（NT$）</label>
                 <input type="number" class="form-control" style="min-height:36px; padding:6px 10px; font-size:0.88rem;"
                   step="100" value="${adjustment}"
                   onchange="updateAdjustment('${monthStr}', '${member.id}', this.value)">
@@ -486,8 +612,8 @@
                 <span style="font-size:0.88rem;">每月 5 號發薪</span>
               </div>
               <div>
-                <div style="font-size:0.8rem; color:var(--muted);">最終實發金額</div>
-                <strong style="color:var(--primary);">NT$ ${finalPay.toLocaleString()}</strong>
+                <div style="font-size:0.8rem; color:var(--muted);">個人最終實發</div>
+                <strong style="color:var(--primary);">NT$ ${totalMemberPayout.toLocaleString()}</strong>
               </div>
             </div>
           </div>
@@ -495,6 +621,10 @@
       }).join('');
 
       updateGrandTotalDisplay(monthStr);
+    }
+
+    function buildResignationLetter(member, monthStr, fatigue, mood) {
+      return `院長您好：\n最近診所的排班與工作節奏讓我感到相當吃力（目前疲勞度 ${fatigue}%、心情值 ${mood}%）。經過審慎思考後，我決定提出辭呈，希望能先好好休息與調整身心。謝謝森嶼一直以來的照顧！\n（${monthStr} 發薪結算通知・${member.name}）`;
     }
 
     function executePayroll() {
@@ -505,20 +635,72 @@
         return;
       }
 
-      const fin = DB.getFinance();
+      const data = DB.load();
+      const fin = data.finance;
       const exists = (fin.payrollHistory || []).some(p => p.month === monthStr);
       if (exists) {
-        if (!confirm(`${monthStr} 已經有發薪歸檔紀錄，確定要再次發放並扣款嗎？`)) {
+        if (!confirm(`${monthStr} 已經有發薪歸檔紀錄，確定要再次發放並推進月份嗎？`)) {
           return;
         }
       }
 
-      const totalPaid = rows.reduce((sum, r) => sum + r.finalPay, 0);
+      const totalPaid = rows.reduce((sum, r) => sum + r.totalMemberPayout, 0);
       if (totalPaid > Number(fin.cashBalance || 0)) {
         if (!confirm(`本期發放總額 NT$ ${totalPaid.toLocaleString()} 高於目前診所現有資金 NT$ ${Number(fin.cashBalance || 0).toLocaleString()}，仍要強制發薪嗎？`)) {
           return;
         }
       }
+
+      const newResignations = [];
+
+      // 更新每位在職職員狀態與在職月數 +1
+      data.hiring.staff = (data.hiring.staff || []).map(st => {
+        const matched = rows.find(r => r.member.id === st.id);
+        if (!matched) return st;
+
+        const nextTenure = (Number(st.tenureMonths) || 0) + 1;
+        const nextFatigue = matched.sim.finalFatigue;
+        const nextMood = matched.sim.finalMood;
+
+        if (nextMood < 30 && Math.random() < 0.8) {
+          newResignations.push({
+            id: 'rs_' + Date.now() + '_' + st.id,
+            staffId: st.id,
+            staffName: st.name,
+            role: st.role,
+            month: monthStr,
+            tenureMonths: nextTenure,
+            fatigue: nextFatigue,
+            mood: nextMood,
+            letter: buildResignationLetter(st, monthStr, nextFatigue, nextMood),
+            status: '待處理',
+            createdAt: new Date().toLocaleString('zh-Hant')
+          });
+        }
+
+        return {
+          ...st,
+          tenureMonths: nextTenure,
+          fatigue: nextFatigue,
+          mood: nextMood,
+          rewards: createEmptyRewards()
+        };
+      });
+
+      // 更新院長狀態與在職月數 +1
+      const dirRow = rows.find(r => r.member.id === DIRECTOR_ID);
+      if (dirRow) {
+        data.director = {
+          ...data.director,
+          tenureMonths: (Number(data.director.tenureMonths) || 0) + 1,
+          fatigue: dirRow.sim.finalFatigue,
+          mood: dirRow.sim.finalMood,
+          rewards: createEmptyRewards()
+        };
+      }
+
+      // 加入新產生的辭職信
+      data.hiring.resignations = [...newResignations, ...(data.hiring.resignations || [])];
 
       const record = {
         id: 'pay_' + Date.now(),
@@ -526,28 +708,34 @@
         payScheduleRule: '每月 5 號發薪',
         paidAt: new Date().toLocaleString('zh-Hant'),
         totalPaid,
+        resignationCount: newResignations.length,
         details: rows.map(r => ({
           name: r.member.name,
           role: r.member.role,
           payType: r.member.payType,
-          baseCalculated: r.baseCalculated,
+          basePayAmount: r.sim.basePayAmount,
+          rewardCost: r.sim.rewardCost,
           adjustment: r.adjustment,
-          finalPay: r.finalPay
+          finalPay: r.totalMemberPayout,
+          finalFatigue: r.sim.finalFatigue,
+          finalMood: r.sim.finalMood
         }))
       };
 
-      const nextHistory = [record, ...(fin.payrollHistory || [])];
-      const nextBalance = Number(fin.cashBalance || 0) - totalPaid;
+      data.finance.cashBalance = Number(fin.cashBalance || 0) - totalPaid;
+      data.finance.payrollHistory = [record, ...(fin.payrollHistory || [])];
 
-      DB.updateFinance({
-        cashBalance: nextBalance,
-        payrollHistory: nextHistory
-      });
+      DB.save(data);
 
       renderCapitalStats();
       renderPayrollCalculator();
       renderPayrollHistory();
-      alert(`已完成 ${monthStr}（每月 5 號發薪）薪資發放 NT$ ${totalPaid.toLocaleString()}，並已歸檔！`);
+
+      const resignMsg = newResignations.length > 0
+        ? `\n注意：有 ${newResignations.length} 位員工心情低於 30% 且觸發辭職信（${newResignations.map(n => n.staffName).join('、')}），請至「招募與排班 → 4. 辭職信與人事調動」查看！`
+        : '';
+
+      alert(`已完成 ${monthStr}（每月 5 號發薪）薪資發放 NT$ ${totalPaid.toLocaleString()}，並推進 1 個月！${resignMsg}`);
     }
 
     function renderPayrollHistory() {
@@ -561,7 +749,7 @@
 
       el.innerHTML = history.map(item => {
         const detailLines = (item.details || [])
-          .map(d => `${d.name}（${d.role}）：NT$ ${Number(d.finalPay).toLocaleString()}（本薪 ${Number(d.baseCalculated).toLocaleString()}／調整 ${Number(d.adjustment) >= 0 ? '+' : ''}${Number(d.adjustment).toLocaleString()}）`)
+          .map(d => `${d.name}（${d.role}）：實發 NT$ ${Number(d.finalPay).toLocaleString()}（本薪 ${Number(d.basePayAmount || 0).toLocaleString()}／獎勵 ${Number(d.rewardCost || 0).toLocaleString()}／加減 ${Number(d.adjustment || 0) >= 0 ? '+' : ''}${Number(d.adjustment || 0).toLocaleString()}｜疲勞 ${d.finalFatigue ?? '-'}%・心情 ${d.finalMood ?? '-'}%）`)
           .join('<br>');
 
         return `
@@ -571,7 +759,7 @@
               <span class="badge badge-done">實發總計 NT$ ${Number(item.totalPaid).toLocaleString()}</span>
             </div>
             <div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">
-              發放操作時間：${item.paidAt}
+              發放操作時間：${item.paidAt}${item.resignationCount ? ` ／ 新增辭職信 ${item.resignationCount} 封` : ''}
             </div>
             <div style="font-size:0.88rem; line-height:1.7;">
               ${detailLines}
