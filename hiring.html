@@ -9,25 +9,26 @@
     .hr-meta {
       font-size: 0.88rem;
       color: var(--muted);
-      line-height: 1.65;
+      line-height: 1.7;
       margin-top: 6px;
     }
 
     .hr-quote {
       margin-top: 10px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       background: var(--bg);
       border-left: 3px solid var(--primary);
       border-radius: 4px;
       font-size: 0.9rem;
+      line-height: 1.7;
     }
 
     .metrics-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       margin-top: 10px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .metric-pill {
@@ -35,6 +36,13 @@
       border-radius: 999px;
       background: var(--bg);
       border: 1px solid var(--border);
+    }
+
+    .metric-pill.warn {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+      font-weight: 600;
     }
 
     .roster-table-wrap {
@@ -201,6 +209,21 @@
       color: var(--muted);
       text-align: center;
     }
+
+    .resign-card {
+      border-left: 4px solid var(--danger);
+    }
+
+    .nav-count-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -225,6 +248,9 @@
       <button type="button" class="tab-btn active" onclick="switchTab('tab-jobs', this); renderJobs();">1. 職缺刊登</button>
       <button type="button" class="tab-btn" onclick="switchTab('tab-applicants', this); renderApplicants();">2. 應徵名單與面試排序</button>
       <button type="button" class="tab-btn" onclick="switchTab('tab-staff', this); renderStaffTab();">3. 人員管理、假單與排班</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tab-resignations', this); renderResignations();">
+        4. 辭職信與人事調動<span id="resign-badge-count"></span>
+      </button>
     </div>
 
     <!-- 分頁 1：職缺刊登 -->
@@ -345,9 +371,9 @@
 
     <!-- 分頁 3：人員管理、假單與整月排班 -->
     <section id="tab-staff" class="tab-panel">
-      <h2 class="section-title">經營者（全能支援）與已錄取職員</h2>
+      <h2 class="section-title">經營者（全能支援）與已錄取職員狀態</h2>
       <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
-        經營者（院長）可勝任櫃台、護理師、藥劑師、醫師任一位置，但同一個時段只能擔任其中一個崗位。每個時段建議至少排 1 位櫃台、1 位護理師、1 位藥劑師、1 位醫師；連上超過 5 天或晚診過多會提高疲勞度，避開特殊狀況則維持心情值。
+        新進員工初始疲勞度 15%、心情值 100%。正常排班每時段疲勞 +1%；若連續排班超過 5 天（第 6 天起）或同天超過 2 個時段（第 3 個時段起）視為非正常排班，每時段疲勞 +5%；休息日每日恢復 -3%。當疲勞度超過 70% 時，心情值每日下降 5%（最低 0%），且跨月延續。每滿 4 個月薪水期待值 ×1.1 倍（上限 1.7 倍）。
       </p>
       <div id="staff-list" class="record-list"></div>
 
@@ -398,7 +424,7 @@
       <div class="filter-bar">
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label" for="roster-month">選擇排班月份</label>
-          <input type="month" id="roster-month" class="form-control" onchange="renderRoster()">
+          <input type="month" id="roster-month" class="form-control" onchange="renderStaffTab()">
         </div>
         <button type="button" class="btn btn-outline" onclick="saveRosterDraft()">暫存班表草稿</button>
         <button type="button" class="btn btn-primary" onclick="confirmRoster()">確認班表</button>
@@ -409,9 +435,18 @@
       <div id="roster-status-banner"></div>
       <div id="roster-container" class="roster-table-wrap"></div>
     </section>
+
+    <!-- 分頁 4：辭職信與人事調動 -->
+    <section id="tab-resignations" class="tab-panel">
+      <h2 class="section-title">辭職信收件匣與人事調動</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+        當員工於每月發薪結算後心情值低於 30% 時，有 80% 機率提出辭職。你可在此決定批准離職（系統會同步移出團隊並提醒補人）或調薪慰留。
+      </p>
+      <div id="resignations-list" class="record-list"></div>
+    </section>
   </main>
 
-  <script src="js/db.js?v=8"></script>
+  <script src="js/db.js?v=9"></script>
   <script>
     const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
@@ -500,6 +535,11 @@
         phone: '經營者',
         payType: dir.payType || '月薪',
         basePay: Number(dir.basePay) || 0,
+        tenureMonths: Number(dir.tenureMonths) || 0,
+        initialExpectedPay: Number(dir.initialExpectedPay) || Number(dir.basePay) || 0,
+        fatigue: typeof dir.fatigue === 'number' ? dir.fatigue : 15,
+        mood: typeof dir.mood === 'number' ? dir.mood : 100,
+        rewards: dir.rewards || createEmptyRewards(),
         avail: '全時段皆可支援（同段限 1 崗位）'
       };
     }
@@ -691,7 +731,7 @@
 
       const basePay = app.expectedPay > 0
         ? app.expectedPay
-        : (app.payType === '時薪' ? 200 : 38000);
+        : (app.payType === '時薪' ? 200 : 36000);
 
       data.hiring.staff.push({
         id: 'st_' + Date.now(),
@@ -700,6 +740,11 @@
         phone: app.phone,
         payType: app.payType,
         basePay,
+        initialExpectedPay: basePay,
+        tenureMonths: 0,
+        fatigue: 15,
+        mood: 100,
+        rewards: createEmptyRewards(),
         avail: app.avail || '早午晚皆可',
         score: app.score,
         comment: app.comment,
@@ -709,7 +754,7 @@
       DB.save(data);
       renderApplicants();
       renderStaffTab();
-      alert(`${app.name} 已正式錄取並加入「人員管理」！`);
+      alert(`${app.name} 已正式錄取！初始疲勞度 15%、心情值 100%。`);
     }
 
     function rejectApplicant(appId) {
@@ -860,7 +905,6 @@
         };
         DB.save(data);
       } else {
-        // 確保舊資料也有 isRest 欄位
         let patched = false;
         getMonthDates(monthStr).forEach(d => {
           if (!data.hiring.schedules[monthStr].days[d]) {
@@ -958,68 +1002,101 @@
       renderRoster();
     }
 
-    function computeStaffMetrics(member, monthStr, scheduleObj, leaves) {
+    // 逐日模擬疲勞度與心情值（承接上月數值，並套用當月已選獎勵減免）
+    function simulateMonthState(member, monthStr, scheduleObj) {
       const dates = getMonthDates(monthStr);
+      const daysMap = (scheduleObj && scheduleObj.days) || {};
+
+      let fatigue = typeof member.fatigue === 'number' ? member.fatigue : 15;
+      let mood = typeof member.mood === 'number' ? member.mood : 100;
+
       let workDays = 0;
+      let restDays = 0;
+      let abnormalDays = 0;
       let eveningCount = 0;
       let totalHours = 0;
+      let consecutiveStreak = 0;
       let maxConsecutive = 0;
-      let currentStreak = 0;
-      let specialHitCount = 0;
 
       dates.forEach(d => {
-        const daySlots = (scheduleObj.days && scheduleObj.days[d]) || {};
-        let workedToday = false;
+        const daySlots = daysMap[d] || {};
+        let slotsToday = 0;
         let dayHours = 0;
 
         SESSIONS.forEach(sess => {
           const slot = daySlots[sess] || {};
           if (slot.isRest) return;
           const rolesToCheck = member.isDirector ? ROLES : [member.role];
-          let assignedThisSession = false;
+          let workedThisSlot = false;
 
           rolesToCheck.forEach(r => {
             const assigned = Array.isArray(slot[r]) ? slot[r] : [];
-            if (assigned.includes(member.id)) assignedThisSession = true;
+            if (assigned.includes(member.id)) workedThisSlot = true;
           });
 
-          if (assignedThisSession) {
-            workedToday = true;
+          if (workedThisSlot) {
+            slotsToday += 1;
             dayHours += SESSION_HOURS[sess] || 3;
             if (sess === '晚診') eveningCount += 1;
-
-            const hasSpecial = leaves.some(
-              lv => lv.staffId === member.id &&
-                    lv.type === '特殊狀況' &&
-                    lv.date === d &&
-                    (lv.session === '全天' || lv.session === sess)
-            );
-            if (hasSpecial) specialHitCount += 1;
           }
         });
 
         totalHours += dayHours;
-        if (workedToday) {
+
+        if (slotsToday > 0) {
           workDays += 1;
-          currentStreak += 1;
-          if (currentStreak > maxConsecutive) maxConsecutive = currentStreak;
+          consecutiveStreak += 1;
+          if (consecutiveStreak > maxConsecutive) maxConsecutive = consecutiveStreak;
+
+          // 非正常排班定義：
+          // 1. 連續排班超過 5 天（第 6 天起）
+          // 2. 同天排班超過 2 個時段（第 3 個時段起）
+          const isOverConsecutive = consecutiveStreak > 5;
+          const isOverDailySlots = slotsToday > 2;
+          const isAbnormalDay = isOverConsecutive || isOverDailySlots;
+
+          if (isAbnormalDay) abnormalDays += 1;
+
+          let fatigueGainToday = 0;
+          if (isOverConsecutive) {
+            fatigueGainToday = slotsToday * 5;
+          } else if (isOverDailySlots) {
+            // 前 2 個時段 +1%，第 3 個時段起 +5%
+            fatigueGainToday = (2 * 1) + ((slotsToday - 2) * 5);
+          } else {
+            fatigueGainToday = slotsToday * 1;
+          }
+
+          fatigue = Math.min(100, Math.max(0, fatigue + fatigueGainToday));
         } else {
-          currentStreak = 0;
+          restDays += 1;
+          consecutiveStreak = 0;
+          fatigue = Math.min(100, Math.max(0, fatigue - 3));
+        }
+
+        // 當日疲勞度超過 70% 時，心情值每天下降 5%（最低 0%）
+        if (fatigue > 70) {
+          mood = Math.max(0, mood - 5);
         }
       });
 
-      let fatigue = 15;
-      if (maxConsecutive > 5) fatigue += (maxConsecutive - 5) * 18;
-      if (eveningCount > 6) fatigue += (eveningCount - 6) * 6;
-      fatigue = Math.min(100, Math.max(0, fatigue));
+      const rewardFx = getRewardEffects(member.rewards, member.payType);
+      const projectedFatigue = Math.min(100, Math.max(0, fatigue - rewardFx.fatigueRelief));
+      const projectedMoodAfterRewards = Math.min(100, Math.max(0, mood + rewardFx.moodGain));
 
-      let mood = 90;
-      if (maxConsecutive > 5) mood -= (maxConsecutive - 5) * 15;
-      if (eveningCount > 8) mood -= (eveningCount - 8) * 5;
-      mood -= specialHitCount * 20;
-      mood = Math.min(100, Math.max(0, mood));
-
-      return { workDays, eveningCount, totalHours, maxConsecutive, fatigue, mood };
+      return {
+        startFatigue: typeof member.fatigue === 'number' ? member.fatigue : 15,
+        startMood: typeof member.mood === 'number' ? member.mood : 100,
+        endFatigue: projectedFatigue,
+        endMoodBeforePay: projectedMoodAfterRewards,
+        workDays,
+        restDays,
+        abnormalDays,
+        eveningCount,
+        totalHours,
+        maxConsecutive,
+        rewardFx
+      };
     }
 
     function renderStaffOptions() {
@@ -1189,22 +1266,25 @@
 
     function renderStaffCards() {
       const monthStr = document.getElementById('roster-month').value || currentMonth;
-      const data = DB.load();
       const members = getAllRosterMembers();
       const sched = ensureMonthSchedule(monthStr);
       const el = document.getElementById('staff-list');
 
       el.innerHTML = members.map(m => {
-        const stats = computeStaffMetrics(m, monthStr, sched, data.hiring.leaves);
-        const lawNote = m.isDirector
-          ? `經營者全能支援：可勝任櫃台／護理師／藥劑師／醫師（同段限 1 崗位） ／ 當月排班 ${stats.workDays} 天（${stats.totalHours} 小時）`
-          : (m.payType === '月薪'
-              ? `月薪制參考：單日工時 ${stats.totalHours > 0 ? (stats.totalHours / Math.max(1, stats.workDays)).toFixed(1) : 0}h（上限 8h）／ 當月排班 ${stats.workDays} 天（建議 20～22 天）`
-              : `時薪制累計：當月排班 ${stats.workDays} 天 ／ 預估工時 ${stats.totalHours} 小時`);
+        const sim = simulateMonthState(m, monthStr, sched);
+        const expectedPay = getExpectedPayAmount(m);
+        const mult = getExpectedPayMultiplier(m.tenureMonths);
+
+        const expInfo = m.isDirector
+          ? `經營者全能支援 ／ 在職第 ${m.tenureMonths} 個月 ／ 排班 ${sim.workDays} 天（${sim.totalHours} 小時）`
+          : `在職第 <strong>${m.tenureMonths}</strong> 個月 ／ 目前薪水期待值：<strong>NT$ ${expectedPay.toLocaleString()}</strong>（倍率 ${mult}x，上限 1.7x） ／ 排班 ${sim.workDays} 天（非正常排班 ${sim.abnormalDays} 天）`;
 
         const payBadge = m.isDirector
-          ? `${m.payType} NT$ ${Number(m.basePay).toLocaleString()}（可於薪資頁調整）`
-          : `${m.payType} NT$ ${Number(m.basePay).toLocaleString()}`;
+          ? `${m.payType} NT$ ${Number(m.basePay).toLocaleString()}`
+          : `目前底薪 ${m.payType} NT$ ${Number(m.basePay).toLocaleString()}`;
+
+        const fatigueWarn = sim.endFatigue > 70 ? 'warn' : '';
+        const moodWarn = sim.endMoodBeforePay < 30 ? 'warn' : '';
 
         return `
           <div class="record-item">
@@ -1212,14 +1292,12 @@
               <strong>${m.name}（${m.role}）</strong>
               <span class="badge ${m.isDirector ? 'badge-done' : ''}">${payBadge}</span>
             </div>
-            <div class="hr-meta">
-              ${lawNote}
-            </div>
+            <div class="hr-meta">${expInfo}</div>
             <div class="metrics-row">
-              <span class="metric-pill">疲勞度：<strong>${stats.fatigue}</strong> / 100</span>
-              <span class="metric-pill">心情值：<strong>${stats.mood}</strong> / 100</span>
-              <span class="metric-pill">最長連上：<strong>${stats.maxConsecutive}</strong> 天</span>
-              <span class="metric-pill">晚診班數：<strong>${stats.eveningCount}</strong> 班</span>
+              <span class="metric-pill ${fatigueWarn}">疲勞度：${sim.startFatigue}% ➔ 預估月底 <strong>${sim.endFatigue}%</strong></span>
+              <span class="metric-pill ${moodWarn}">心情值：${sim.startMood}% ➔ 預估月底 <strong>${sim.endMoodBeforePay}%</strong></span>
+              <span class="metric-pill">最長連上：<strong>${sim.maxConsecutive}</strong> 天</span>
+              <span class="metric-pill">非正常天數：<strong>${sim.abnormalDays}</strong> 天</span>
             </div>
           </div>
         `;
@@ -1396,16 +1474,133 @@
       `;
     }
 
+    // ================= 4. 辭職信與人事調動 =================
+    function updateResignationBadge() {
+      const list = DB.load().hiring.resignations || [];
+      const pending = list.filter(r => r.status === '待處理').length;
+      const el = document.getElementById('resign-badge-count');
+      if (el) {
+        el.innerHTML = pending > 0 ? `<span class="nav-count-pill">${pending}</span>` : '';
+      }
+    }
+
+    function approveResignation(resignId) {
+      const data = DB.load();
+      const item = (data.hiring.resignations || []).find(r => r.id === resignId);
+      if (!item) return;
+
+      if (!confirm(`確定批准 ${item.staffName}（${item.role}）的離職申請嗎？\n批准後該員工將移出在職名單，請記得補招募新人員。`)) {
+        return;
+      }
+
+      item.status = '已批准離職';
+      item.handledAt = new Date().toLocaleString('zh-Hant');
+
+      // 從在職名單移除
+      data.hiring.staff = (data.hiring.staff || []).filter(s => s.id !== item.staffId);
+
+      // 從未確認鎖定的班表中移除該人員
+      Object.values(data.hiring.schedules || {}).forEach(sched => {
+        if (!sched || sched.confirmed || !sched.days) return;
+        Object.values(sched.days).forEach(dayObj => {
+          SESSIONS.forEach(sess => {
+            const slot = dayObj[sess];
+            if (!slot) return;
+            ROLES.forEach(r => {
+              if (Array.isArray(slot[r])) {
+                slot[r] = slot[r].filter(id => id !== item.staffId);
+              }
+            });
+          });
+        });
+      });
+
+      DB.save(data);
+      updateResignationBadge();
+      renderResignations();
+      renderStaffTab();
+      alert(`已批准 ${item.staffName} 離職，請至「1. 職缺刊登」或「2. 應徵名單」補充「${item.role}」人力！`);
+    }
+
+    function retainResigningStaff(resignId) {
+      const data = DB.load();
+      const item = (data.hiring.resignations || []).find(r => r.id === resignId);
+      if (!item) return;
+
+      const member = (data.hiring.staff || []).find(s => s.id === item.staffId);
+      if (!member) {
+        alert('找不到該職員資料，可能已離職。');
+        return;
+      }
+
+      const targetPay = getExpectedPayAmount(member);
+      if (!confirm(`確定調薪至期待值（NT$ ${targetPay.toLocaleString()}）並慰留 ${member.name} 嗎？\n慰留成功後心情值將回升 15%。`)) {
+        return;
+      }
+
+      member.basePay = Math.max(Number(member.basePay) || 0, targetPay);
+      member.mood = Math.min(100, (Number(member.mood) || 0) + 15);
+      item.status = '已調薪慰留';
+      item.handledAt = new Date().toLocaleString('zh-Hant');
+
+      DB.save(data);
+      updateResignationBadge();
+      renderResignations();
+      renderStaffTab();
+      alert(`已成功調薪並慰留 ${member.name}（心情值回升至 ${member.mood}%）！`);
+    }
+
+    function renderResignations() {
+      updateResignationBadge();
+      const list = DB.load().hiring.resignations || [];
+      const el = document.getElementById('resignations-list');
+
+      if (list.length === 0) {
+        el.innerHTML = '<p class="empty-text">目前尚無任何辭職信。當員工於每月發薪結算後心情值低於 30%，有 80% 機率收到辭職信。</p>';
+        return;
+      }
+
+      el.innerHTML = list.map(r => {
+        const isPending = r.status === '待處理';
+        const badgeCls = isPending ? 'badge badge-cancelled' : 'badge badge-done';
+
+        return `
+          <div class="record-item ${isPending ? 'resign-card' : ''}">
+            <div class="record-header">
+              <strong>辭職信：${r.staffName}（${r.role}）</strong>
+              <span class="${badgeCls}">${r.status}</span>
+            </div>
+            <div class="hr-meta">
+              提出結算月份：<strong>${r.month}</strong> ／ 在職月數：${r.tenureMonths} 個月 ／ 當時疲勞度：<strong>${r.fatigue}%</strong> ／ 當時心情值：<strong>${r.mood}%</strong>
+            </div>
+            <div class="hr-quote">
+              ${r.letter}
+            </div>
+            ${isPending ? `
+              <div class="record-actions">
+                <button type="button" class="btn btn-danger-outline btn-sm" onclick="approveResignation('${r.id}')">同意離職（移出團隊）</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="retainResigningStaff('${r.id}')">調薪至期待值並慰留</button>
+              </div>
+            ` : `
+              <div class="hr-meta" style="margin-top:8px;">處理時間：${r.handledAt || ''}</div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderStaffTab() {
       renderStaffOptions();
       renderStaffCards();
       renderLeaves();
       renderRoster();
+      updateResignationBadge();
     }
 
     renderJobs();
     renderApplicants();
     renderStaffTab();
+    renderResignations();
   </script>
 </body>
 </html>
