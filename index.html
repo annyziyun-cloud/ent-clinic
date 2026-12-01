@@ -3,54 +3,163 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>森嶼耳鼻喉科診所</title>
+  <title>森嶼耳鼻喉科診所 - 門診與經營模擬系統</title>
   <link rel="stylesheet" href="css/style.css?v=5">
   <style>
-    .prologue-card {
+    .block-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px 26px;
-      margin-bottom: 28px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
     }
 
-    .prologue-story {
-      font-size: 0.96rem;
-      line-height: 1.9;
+    .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .block-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
       color: var(--text);
-      margin-bottom: 14px;
     }
 
-    .prologue-tip {
+    .block-sub {
+      margin: 4px 0 0;
       font-size: 0.86rem;
-      line-height: 1.7;
       color: var(--muted);
-      margin-bottom: 16px;
+      line-height: 1.65;
     }
 
-    .prologue-bar {
+    .collapsible-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px 28px;
+      margin-bottom: 18px;
+    }
+
+    .hero-title {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .story-box {
+      font-size: 0.94rem;
+      color: var(--text);
+      line-height: 1.85;
+      margin-top: 12px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+    }
+
+    .director-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .director-inline {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
+      gap: 10px;
+      margin-top: 8px;
     }
 
-    .prologue-status {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-      font-size: 0.88rem;
-      line-height: 1.7;
-      color: var(--primary);
-      font-weight: 600;
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
     }
 
-    .prologue-meta {
-      margin-top: 4px;
-      font-size: 0.83rem;
+    .summary-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+
+    .summary-label {
+      font-size: 0.78rem;
       color: var(--muted);
-      font-weight: 400;
+      margin-bottom: 4px;
+    }
+
+    .summary-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .alert-resign-bar {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .lobby-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .lobby-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(45, 106, 94, 0.08);
+    }
+
+    .lobby-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .lobby-card-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0;
     }
   </style>
 </head>
@@ -70,156 +179,190 @@
   </nav>
 
   <main class="container">
-    <section class="prologue-card" aria-label="森嶼耳鼻喉科診所序章">
-      <h2 class="section-title" style="margin-top:0;">序章：推開森嶼的門</h2>
-      <p class="prologue-story">
-        森嶼耳鼻喉科診所的燈已經亮起，櫃檯前擺著整齊的掛號單，診間裡也等著第一聲問候。從今天起，這間小診所交到你手上了——你可以沉穩地當一位統籌大局的院長，也能在人手吃緊時親自披上白袍、坐進櫃檯或藥局支援，陪著大家走過每一季的春夏秋冬。
-      </p>
-      <p class="prologue-tip">
-        小提示：請填寫你想使用的院長稱呼或暱稱（例如「醬醬院長」）。儲存後，你會成為診所的經營者與全能支援職員，在排班表上可支援櫃台、護理師、藥劑師或醫師任一崗位（同一時段限任一崗位）。
-      </p>
-
-      <div class="prologue-bar">
-        <input
-          type="text"
-          id="director-nickname-input"
-          class="form-control"
-          style="max-width:260px;"
-          placeholder="請輸入你的院長暱稱"
-          aria-label="院長暱稱"
-          onkeydown="handleNicknameKeydown(event)"
-        >
-        <button type="button" class="btn btn-primary" onclick="saveDirectorNickname()">開始經營（儲存暱稱）</button>
-        <button
-          type="button"
-          id="btn-clear-nickname"
-          class="btn btn-outline"
-          style="display:none;"
-          onclick="clearDirectorNickname()"
-        >清除暱稱</button>
+    <!-- 區塊 1：序章與院長身分 -->
+    <section class="hero-card">
+      <div class="block-header">
+        <div>
+          <h1 class="hero-title" id="welcome-heading">歡迎來到森嶼耳鼻喉科診所</h1>
+          <p class="block-sub">溫柔且具策略深度的門診與診所經營模擬系統</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('prologue-story-body', this)">收合序章故事</button>
       </div>
 
-      <div id="director-status" class="prologue-status"></div>
+      <div id="prologue-story-body" class="collapsible-body">
+        <div class="story-box">
+          <p style="margin:0 0 10px;">
+            你剛接手這間位於巷弄轉角的「森嶼耳鼻喉科診所」——有人為了換季的鼻過敏與反覆鼻塞而來，也有小朋友因為耳悶、喉嚨痛或流鼻水而緊張不安。
+          </p>
+          <p style="margin:0;">
+            你可以親自走進櫃檯協助報到與結帳，也能坐上醫師診療台問診、檢查並開立處方；同時需要妥善安排假單、休息時段、五步驟排班與每月薪資獎勵，讓診所在穩健營收與團隊狀態之間找到平衡。
+          </p>
+        </div>
+      </div>
+
+      <div class="director-box">
+        <div style="font-size:0.88rem; font-weight:700;">經營者（院長）身分設定</div>
+        <div class="director-inline">
+          <label for="director-nickname" style="font-size:0.86rem; color:var(--muted);">院長暱稱：</label>
+          <input type="text" id="director-nickname" class="form-control" style="max-width:220px; min-height:36px; padding:6px 10px;" placeholder="例如：Anny 或 院長">
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveDirectorNickname()">儲存暱稱</button>
+          <span id="director-saved-hint" style="font-size:0.82rem; color:var(--primary);"></span>
+        </div>
+      </div>
     </section>
 
-    <h1 class="page-title">請選擇頁面</h1>
+    <!-- 區塊 2：即時營運摘要 -->
+    <section class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">目前診所營運摘要</h2>
+          <p class="block-sub">快速查看目前開局難度、可用資金、院長在職月數與待處理人事提醒。</p>
+        </div>
+      </div>
+      <div id="lobby-summary-stats" class="summary-grid"></div>
+      <div id="lobby-resign-alert"></div>
+    </section>
 
-    <div class="role-grid">
-      <a href="patient.html" class="role-card">
-        <h2>病患端</h2>
-        <p>建立與切換數位健保卡、預約早／午／晚看診時段，並查看回診提醒。</p>
-      </a>
+    <!-- 區塊 3：門診前台與角色扮演 -->
+    <section class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">門診前台與角色扮演</h2>
+          <p class="block-sub">體驗病患預約、櫃檯報到結帳與醫師看診處方流程。</p>
+        </div>
+      </div>
+      <div class="lobby-grid">
+        <a href="patient.html" class="lobby-card">
+          <div class="lobby-card-title">病患端</div>
+          <p class="lobby-card-desc">管理數位健保卡、匯入或新增病患資料，並在班表確認後進行預約掛號與回診查詢。</p>
+        </a>
+        <a href="counter.html" class="lobby-card">
+          <div class="lobby-card-title">櫃檯端</div>
+          <p class="lobby-card-desc">處理預約報到發號、初診建檔、藥局領藥、收費找零、單據預覽與快速跳過結算。</p>
+        </a>
+        <a href="doctor.html" class="lobby-card">
+          <div class="lobby-card-title">醫師端</div>
+          <p class="lobby-card-desc">檢視候診名單與過敏警示，填寫診斷、耳鼻喉處置、快篩、證明書與處方箋。</p>
+        </a>
+      </div>
+    </section>
 
-      <a href="counter.html" class="role-card">
-        <h2>櫃檯端</h2>
-        <p>預約報到確認、初診資料建檔、藥局領藥與結帳開立診療單及收據。</p>
-      </a>
+    <!-- 區塊 4：診所營運與人事排班 -->
+    <section class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">診所營運與人事排班</h2>
+          <p class="block-sub">掌握營收結算、資金發薪、五步驟排班與辭職信調動。</p>
+        </div>
+      </div>
+      <div class="lobby-grid">
+        <a href="sales.html" class="lobby-card">
+          <div class="lobby-card-title">營收總計</div>
+          <p class="lobby-card-desc">檢視每日與每月看診人次、櫃檯實收現金、模擬營收與預估健保點數總額。</p>
+        </a>
+        <a href="salary.html" class="lobby-card">
+          <div class="lobby-card-title">薪資與資金</div>
+          <p class="lobby-card-desc">管理資金、難度重置、假單扣薪與特休券、每月獎勵發放、發薪推進月份與辭職觸發。</p>
+        </a>
+        <a href="hiring.html" class="lobby-card">
+          <div class="lobby-card-title">招募與排班</div>
+          <p class="lobby-card-desc">刊登職缺、面試排序、假單審批、休息時段與五步驟一週七日班表，以及辭職信處理。</p>
+        </a>
+      </div>
+    </section>
 
-      <a href="doctor.html" class="role-card">
-        <h2>醫師端</h2>
-        <p>查看時段候診名單、填寫診斷、快篩與證明書，並開立處方箋。</p>
-      </a>
-    </div>
-
-    <hr class="divider">
-
-    <h2 class="section-title">診所營運與人事管理</h2>
-
-    <div class="role-grid">
-      <a href="sales.html" class="role-card">
-        <h2>營收總計</h2>
-        <p>統計每日與每月櫃檯實收現金、看診人數與預估健保補助。</p>
-      </a>
-
-      <a href="salary.html" class="role-card">
-        <h2>薪資與資金</h2>
-        <p>選擇 30 萬／50 萬／100 萬開局難度與重開重置，核算薪資並發薪。</p>
-      </a>
-
-      <a href="hiring.html" class="role-card">
-        <h2>招募與排班</h2>
-        <p>刊登職缺、安排面試與依分數排序錄取，管理假單與班表。</p>
-      </a>
-    </div>
-
-    <hr class="divider">
-
-    <h2 class="section-title">遊玩指南</h2>
-
-    <div class="role-grid">
-      <a href="rules.html" class="role-card">
-        <h2>完整遊玩須知</h2>
-        <p>查看分步操作指示、收費與健保補助算法、排班法規與單人／多人角色扮演玩法。</p>
-      </a>
-    </div>
+    <!-- 區塊 5：遊玩指南 -->
+    <section class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">遊玩指南</h2>
+          <p class="block-sub">完整說明五步驟排班、假單與特休券、疲勞/心情/獎勵機制、20 人體驗上限與快速跳過規則。</p>
+        </div>
+        <a href="rules.html" class="btn btn-outline btn-sm">開啟完整遊玩須知</a>
+      </div>
+    </section>
   </main>
 
-  <script src="js/db.js?v=8"></script>
+  <script src="js/db.js?v=10"></script>
   <script>
-    function getDifficultyTitle(fin) {
-      if (typeof DIFFICULTY_LEVELS !== 'undefined' && fin && DIFFICULTY_LEVELS[fin.difficulty]) {
-        return DIFFICULTY_LEVELS[fin.difficulty].label;
+    function toggleBlock(bodyId, btn) {
+      const el = document.getElementById(bodyId);
+      if (!el) return;
+      const isHidden = el.style.display === 'none';
+      el.style.display = isHidden ? 'block' : 'none';
+      if (btn) {
+        btn.textContent = isHidden ? '收合序章故事' : '展開序章故事';
       }
-      const cap = fin ? Number(fin.initialCapital || 0) : 300000;
-      if (cap >= 1000000) return '簡單模式';
-      if (cap >= 500000) return '普通模式';
-      return '困難模式';
     }
 
-    function renderDirectorStatus() {
-      if (typeof DB === 'undefined') return;
-
+    function applyDirectorGreeting() {
       const dir = DB.getDirector();
-      const fin = DB.getFinance();
-      const input = document.getElementById('director-nickname-input');
-      const clearBtn = document.getElementById('btn-clear-nickname');
-      const statusEl = document.getElementById('director-status');
-      const name = (dir.nickname || '').trim();
+      const nick = (dir.nickname || '').trim();
+      const heading = document.getElementById('welcome-heading');
+      const input = document.getElementById('director-nickname');
+      const hint = document.getElementById('director-saved-hint');
 
-      const diffLabel = getDifficultyTitle(fin);
-      const balanceText = `NT$ ${Number(fin.cashBalance || 0).toLocaleString()}`;
-      const metaLine = `<div class="prologue-meta">目前開局難度：${diffLabel} ／ 診所現有可用資金：${balanceText}</div>`;
-
-      if (name) {
-        input.value = name;
-        clearBtn.style.display = 'inline-flex';
-        statusEl.innerHTML = `歡迎回來，${name}！你已設定為森嶼經營者，可於「招募與排班」全能支援各崗位。${metaLine}`;
-      } else {
-        input.value = '';
-        clearBtn.style.display = 'none';
-        statusEl.innerHTML = `尚未填寫暱稱（目前預設為「院長本人」全能支援）。${metaLine}`;
+      if (input) input.value = nick;
+      if (heading) {
+        heading.textContent = nick
+          ? `歡迎回來，${nick} 院長 — 森嶼耳鼻喉科診所`
+          : '歡迎來到森嶼耳鼻喉科診所';
+      }
+      if (hint) {
+        hint.textContent = nick ? `目前身分：${nick}（院長）` : '尚未設定暱稱（預設顯示為「院長本人」）';
       }
     }
 
     function saveDirectorNickname() {
-      if (typeof DB === 'undefined') return;
-      const input = document.getElementById('director-nickname-input');
-      const val = input.value.trim();
-      if (!val) {
-        alert('請先輸入你的院長暱稱。');
-        input.focus();
-        return;
+      const input = document.getElementById('director-nickname');
+      const nick = input ? input.value.trim() : '';
+      DB.updateDirector({ nickname: nick });
+      applyDirectorGreeting();
+      renderLobbySummary();
+      alert(nick ? `已儲存院長暱稱為「${nick}」！` : '已清除自訂暱稱，將以「院長本人」顯示。');
+    }
+
+    function renderLobbySummary() {
+      const data = DB.load();
+      const fin = data.finance || {};
+      const dir = data.director || {};
+      const diffInfo = DIFFICULTY_LEVELS[fin.difficulty] || DIFFICULTY_LEVELS.hard;
+      const pendingResigns = (data.hiring.resignations || []).filter(r => r.status === '待處理');
+
+      document.getElementById('lobby-summary-stats').innerHTML = `
+        <div class="summary-item">
+          <div class="summary-label">開局難度</div>
+          <div class="summary-val">${diffInfo.label}</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">現有可用資金</div>
+          <div class="summary-val" style="color:var(--primary);">NT$ ${Number(fin.cashBalance || 0).toLocaleString()}</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">已推進月份</div>
+          <div class="summary-val">${Number(dir.tenureMonths || 0)} 個月</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">在職職員人數</div>
+          <div class="summary-val">${(data.hiring.staff || []).length} 人</div>
+        </div>
+      `;
+
+      const alertEl = document.getElementById('lobby-resign-alert');
+      if (pendingResigns.length > 0) {
+        alertEl.innerHTML = `
+          <div class="alert-resign-bar">
+            <span>收到 <strong>${pendingResigns.length}</strong> 封待處理辭職信（${pendingResigns.map(r => r.staffName).join('、')}）！</span>
+            <a href="hiring.html" class="btn btn-danger-outline btn-sm">前往處理</a>
+          </div>
+        `;
+      } else {
+        alertEl.innerHTML = '';
       }
-      DB.updateDirector({ nickname: val });
-      renderDirectorStatus();
-      alert(`已設定院長暱稱為「${val}」，歡迎開始經營森嶼耳鼻喉科診所！`);
     }
 
-    function clearDirectorNickname() {
-      if (typeof DB === 'undefined') return;
-      if (!confirm('確定要清除目前設定的院長暱稱，改回預設「院長本人」嗎？')) return;
-      DB.updateDirector({ nickname: '' });
-      renderDirectorStatus();
-    }
-
-    function handleNicknameKeydown(event) {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        saveDirectorNickname();
-      }
-    }
-
-    renderDirectorStatus();
+    applyDirectorGreeting();
+    renderLobbySummary();
   </script>
 </body>
 </html>
