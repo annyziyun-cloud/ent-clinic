@@ -3,75 +3,150 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>遊玩須知 - 森嶼耳鼻喉科診所</title>
+  <title>完整遊玩須知 - 森嶼耳鼻喉科診所</title>
   <link rel="stylesheet" href="css/style.css?v=5">
   <style>
-    .rules-nav-bar {
+    .manual-page-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .manual-lead {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: var(--muted);
+      margin: 0 0 28px;
+    }
+
+    .chapter-nav {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 28px;
     }
 
-    .rule-card {
+    .chapter-btn {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chapter-btn:hover,
+    .chapter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .guide-chapter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 30px;
+      margin-bottom: 26px;
+    }
+
+    .guide-chapter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-chapter-title {
+      font-size: 1.38rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .guide-chapter-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.75;
+    }
+
+    .step-block {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px 22px;
-      margin-bottom: 18px;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
     }
 
-    .rule-lead {
-      font-size: 1rem;
+    .step-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-heading {
+      font-size: 1.06rem;
       font-weight: 700;
       color: var(--primary);
-      margin-bottom: 10px;
+      margin: 0 0 8px;
     }
 
-    .rule-warm {
-      font-size: 0.94rem;
+    .step-text {
+      font-size: 0.95rem;
+      line-height: 1.85;
       color: var(--text);
-      line-height: 1.85;
-      margin-bottom: 12px;
+      margin: 0;
     }
 
-    .rule-list {
+    .step-list {
+      margin: 8px 0 0;
       padding-left: 20px;
-      margin: 8px 0 14px;
-      line-height: 1.85;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      line-height: 1.9;
+      color: var(--text);
     }
 
-    .rule-list li {
+    .step-list li {
       margin-bottom: 6px;
+    }
+
+    .example-drawer {
+      margin-top: 16px;
+      padding: 18px 20px;
+      background: var(--bg);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.85;
     }
 
     .rule-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 12px 0 16px;
-      font-size: 0.88rem;
+      margin-top: 14px;
+      font-size: 0.9rem;
       background: var(--surface);
     }
 
     .rule-table th,
     .rule-table td {
       border: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 12px 14px;
       text-align: left;
-      vertical-align: top;
+      line-height: 1.7;
     }
 
     .rule-table th {
-      background: var(--primary-soft);
-      font-weight: 600;
-    }
-
-    .quick-jump-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
+      background: var(--bg);
+      font-weight: 700;
     }
   </style>
 </head>
@@ -91,156 +166,249 @@
   </nav>
 
   <main class="container">
-    <h1 class="page-title">森嶼耳鼻喉科診所・完整遊玩須知</h1>
+    <h1 class="manual-page-title">森嶼耳鼻喉科診所・完整遊玩須知</h1>
+    <p class="manual-lead">
+      歡迎來到森嶼耳鼻喉科診所經營手冊。你可以依照下方分類章節一步步了解門診預約、角色分工、五步驟排班、假單扣薪與特休券、逐日疲勞與心情循環，以及辭職信調動機制。
+    </p>
 
-    <div class="rules-nav-bar">
-      <button type="button" class="tab-btn active" onclick="switchTab('sec-intro', this)">起手式總覽</button>
-      <button type="button" class="tab-btn" onclick="switchTab('sec-capital', this)">1. 資金與重置</button>
-      <button type="button" class="tab-btn" onclick="switchTab('sec-hiring', this)">2. 招募、面試與排班</button>
-      <button type="button" class="tab-btn" onclick="switchTab('sec-clinic', this)">3. 掛號、看診與處方</button>
-      <button type="button" class="tab-btn" onclick="switchTab('sec-finance', this)">4. 結帳、營收與發薪</button>
-      <button type="button" class="tab-btn" onclick="switchTab('sec-roleplay', this)">5. 角色扮演玩法</button>
+    <div class="chapter-nav">
+      <button type="button" class="chapter-btn active" onclick="filterChapter('all', this)">全部章節</button>
+      <button type="button" class="chapter-btn" onclick="filterChapter('ch-diff', this)">1. 難度與浮動人數</button>
+      <button type="button" class="chapter-btn" onclick="filterChapter('ch-flow', this)">2. 預約與 20 人／跳過</button>
+      <button type="button" class="chapter-btn" onclick="filterChapter('ch-role', this)">3. 院長角色分工</button>
+      <button type="button" class="chapter-btn" onclick="filterChapter('ch-leave', this)">4. 假單與特休券</button>
+      <button type="button" class="chapter-btn" onclick="filterChapter('ch-roster', this)">5. 五步驟排班</button>
+      <button type="button" class="chapter-btn" onclick="filterChapter('ch-hr', this)">6. 疲勞／心情／獎勵／辭職</button>
     </div>
 
-    <!-- 起手式總覽 -->
-    <section id="sec-intro" class="tab-panel active">
-      <div class="rule-card">
-        <div class="rule-lead">歡迎來到森嶼耳鼻喉科診所</div>
-        <p class="rule-warm">
-          在森嶼，每一天都從安靜而溫暖的晨光開始。這裡有細心的櫃檯、專業的醫師與藥師，也有願意傾聽病患不舒服的護理團隊。<strong>不管你是一個人分飾多角，還是和朋友一起玩</strong>，照著下面的步驟走，就能把這間小診所經營得有聲有色。
-        </p>
-        <ul class="rule-list">
-          <li><strong>先從「資金與重置」開始吧!</strong>：確認手邊有多少診所起始資金（預設 <strong>NT$ 300,000</strong>），開新局時可一鍵清空重來。</li>
-          <li><strong>第二步進入「招募、面試與整月排班」</strong>：發布職缺、匯入或新增應徵者、依分數與需求挑人錄取、登錄假單並排定早午晚班表。</li>
-          <li><strong>接下來進入「掛號、看診與處方」</strong>：幫病患辦數位健保卡與預約、櫃檯報到發號、醫師看診開立快篩／證明書／回診提醒與處方箋。</li>
-          <li><strong>最後記得點選「結帳、營收與發薪」</strong>：櫃檯收款出單、查看每日與月營收總計，最後完成每月發薪歸檔。</li>
-        </ul>
-        <div class="quick-jump-row">
-          <a href="salary.html" class="btn btn-primary btn-sm">前往：薪資與資金</a>
-          <a href="hiring.html" class="btn btn-outline btn-sm">前往：招募與排班</a>
-          <a href="patient.html" class="btn btn-outline btn-sm">前往：病患端</a>
-          <a href="sales.html" class="btn btn-outline btn-sm">前往：營收總計</a>
+    <!-- 第一章：難度與看診人數浮動 -->
+    <section id="ch-diff" class="guide-chapter">
+      <div class="guide-chapter-header">
+        <div>
+          <h2 class="guide-chapter-title">第一章：開局難度、容量上限與每週浮動人數</h2>
+          <p class="guide-chapter-sub">選擇不同開局資金時，每週平均看診人數與隨機浮動區間、每月最低休息時段都會隨之調整。</p>
         </div>
       </div>
-    </section>
 
-    <!-- 1. 資金與重置 -->
-    <section id="sec-capital" class="tab-panel">
-      <div class="rule-card">
-        <div class="rule-lead">先從「資金與重置」開始吧!</div>
-        <p class="rule-warm">
-          經營診所就像替一盞小燈添油，先看清楚帳上有多少可用資金，再決定怎麼調度人力與開銷，心裡會踏實很多。
-        </p>
-        <ul class="rule-list">
-          <li><strong>起始資金與現有可用資金</strong>：系統預設診所起始金額為 <strong>NT$ 300,000</strong>（可依想玩的難度自由修改）。櫃檯結帳收到的現金會增加資金，每次發薪水則會從現有資金扣除。</li>
-          <li><strong>資金重新同步</strong>：若手動調整過起始金額或想核對帳目，可按下「依看診與發薪重新同步現有資金」。</li>
-          <li><strong>一鍵重置（重新遊玩）</strong>：當你想換一套玩法或重新開局時，按下「一鍵重置診所」並確認。系統會<strong>清空看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班與發薪紀錄</strong>，並將資金還原為起始金額。</li>
+      <div class="step-block">
+        <h3 class="step-heading">每時段容量上限與休息時段規範</h3>
+        <ul class="step-list">
+          <li><strong>每天分為三個時段</strong>：早診（09:00-12:00）、午診（14:30-17:30）、晚診（18:30-21:00）。</li>
+          <li><strong>每個時段最多安排 15 人</strong>：預約與看診容量受限於開放時段數 × 15 人。</li>
+          <li><strong>容量不足警示</strong>：若安排的開放時段不足以容納病人數量，或休息時段低於該難度最低要求，排班頁會跳出醒目警示字樣。</li>
         </ul>
-        <div class="quick-jump-row">
-          <a href="salary.html" class="btn btn-primary btn-sm">前往設定資金與重置</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 招募、面試與排班 -->
-    <section id="sec-hiring" class="tab-panel">
-      <div class="rule-card">
-        <div class="rule-lead">第二步進入「招募、面試與整月排班」</div>
-        <p class="rule-warm">
-          合適的夥伴能讓忙碌的門診變得從容；而一份顧及大家身心的班表，能讓整間診所走得更遠。
-        </p>
-        <ul class="rule-list">
-          <li><strong>職缺刊登</strong>：設定職務（<strong>櫃台、護理師、藥劑師、醫師</strong>）、薪資制度（<strong>月薪制／時薪制</strong>）與金額、需求人數、刊登起訖日與說明，按「發布職缺」開始招募。</li>
-          <li><strong>應徵名單、自動匯入與分數排序</strong>：可手動登錄應徵者，也可按「<strong>自動匯入（隨機 3 筆）</strong>」從 30 位預設候選人中隨機帶入 3 筆。安排面試後會顯示「<strong>已安排面試於 [日期] [時段] [職務]</strong>」；輸入外接 AI 分數與一兩句評語存檔後，系統會<strong>依分數由高至低排列</strong>。</li>
-          <li><strong>依分數與需求做判斷</strong>：最高分不一定最適合！若第一高分期望薪資超出預算或晚診無法配合，不妨挑出<strong>第二高分但更符合目前診間需求</strong>的人選，按下「確認錄取」即可轉入人員管理。</li>
-          <li><strong>假單與特殊狀況防呆</strong>：在人員管理登錄請假或特殊狀況（全天或早／午／晚診）後，排班時對應時段會自動鎖定，避免誤排。</li>
-          <li><strong>最低人力、台灣工時與狀態指標</strong>：每天分為<strong>早診（09:00–12:00）、午診（14:30–17:30）、晚診（18:30–21:00）</strong>，每個時段建議各排至少 <strong>1 位櫃台、1 位護理師、1 位藥劑師、1 位醫師</strong>（可多排不可少排）。月薪制建議單日不超過 <strong>8 小時</strong>、每月約 <strong>20～22 天</strong>；若<strong>連上超過 5 天</strong>或<strong>晚診班數過多</strong>，<strong>疲勞度</strong>會上升；避開特殊狀況則有助維持<strong>心情值</strong>。</li>
-          <li><strong>確認班表</strong>：排定後按「確認班表」鎖定，並顯示「<strong>班表已發送給對應職員</strong>」（需要時也可解除鎖定再修改）。</li>
-        </ul>
-        <div class="quick-jump-row">
-          <a href="hiring.html" class="btn btn-primary btn-sm">前往招募與排班管理</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 掛號、看診與處方 -->
-    <section id="sec-clinic" class="tab-panel">
-      <div class="rule-card">
-        <div class="rule-lead">接下來進入「掛號、看診與處方」</div>
-        <p class="rule-warm">
-          從病患走進大門的那一刻起，每一次問診與處置都在回應這份不舒服。
-        </p>
-        <ul class="rule-list">
-          <li><strong>病患端（`patient.html`）</strong>：核發與切換數位健保卡、預約早／午／晚診、查詢或修改／取消掛號；看診完成後若醫師有設定回診提醒，可直接在查詢頁「<strong>一鍵預約回診</strong>」。</li>
-          <li><strong>櫃檯端報到與建檔（`counter.html`）</strong>：核對預約、輸入健保卡號並區分「初診」或「複診」。初診會先填寫出生年月日、性別、血型、身高體重與過敏史；報到後依「<strong>日期＋時段</strong>」各自發放看診號碼。</li>
-          <li><strong>醫師端看診與開藥（`doctor.html`）</strong>：查看病患資料與<strong>過敏紅字警示</strong>；記錄今日<strong>耳溫</strong>與<strong>快篩結果</strong>，勾選症狀與耳鼻喉科處置（吸鼻涕、蒸氣治療、喉嚨塗藥、耳垢清除）；可勾選開立<strong>診斷證明書</strong>（加收 <strong>NT$ 150</strong>）與<strong>回診追蹤提醒</strong>；最後依 7 大分類與新手小提示挑選藥品並送出處方。</li>
-        </ul>
-        <div class="quick-jump-row">
-          <a href="patient.html" class="btn btn-outline btn-sm">前往病患端</a>
-          <a href="counter.html" class="btn btn-outline btn-sm">前往櫃檯端</a>
-          <a href="doctor.html" class="btn btn-primary btn-sm">前往醫師端</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 結帳、營收與發薪 -->
-    <section id="sec-finance" class="tab-panel">
-      <div class="rule-card">
-        <div class="rule-lead">最後記得點選「結帳、營收與發薪」</div>
-        <p class="rule-warm">
-          把每一筆收支算得清清楚楚，診所的日常運作就能穩穩向前。
-        </p>
 
         <table class="rule-table">
           <thead>
             <tr>
-              <th>項目／規則</th>
-              <th>計算方式與說明</th>
+              <th>開局難度</th>
+              <th>起始資金</th>
+              <th>每週平均約</th>
+              <th>後臺每週浮動區間</th>
+              <th>每月最低休息時段</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>櫃檯應收費用</strong></td>
-              <td>基本掛號費 <strong>NT$ 200</strong> ＋ 健保部分負擔 <strong>NT$ 50</strong> ＋ 自費項目金額 ＋ 診斷證明書費（有開立時 <strong>NT$ 150</strong>）。</td>
+              <td><strong>簡單模式</strong></td>
+              <td>NT$ 1,000,000</td>
+              <td>約 80 人／週</td>
+              <td><strong>50 ～ 80 人／週</strong></td>
+              <td><strong>至少 6 個時段</strong></td>
             </tr>
             <tr>
-              <td><strong>每日／月營收總計</strong></td>
-              <td>分為<strong>櫃檯實收現金</strong>與<strong>預估健保補助</strong>（以「看診人數 × 每人健保點數」計算，預設每人 <strong>500 點</strong>、<strong>1 點 = 1 元</strong>，可自行調整點數），兩者相加即為總營收。</td>
+              <td><strong>普通模式</strong></td>
+              <td>NT$ 500,000</td>
+              <td>約 150 人／週</td>
+              <td><strong>100 ～ 150 人／週</strong></td>
+              <td><strong>至少 10 個時段</strong></td>
             </tr>
             <tr>
-              <td><strong>每月 5 號發薪制度</strong></td>
-              <td>於「薪資與資金」選擇結算月份，月薪制帶入月薪、時薪制依排班時數乘以時薪試算，並可依疲勞度／心情值或需求<strong>手動調整獎金／扣款</strong>。確認後按「<strong>發薪水</strong>」即可扣款並歸檔。</td>
+              <td><strong>困難模式</strong></td>
+              <td>NT$ 300,000</td>
+              <td>約 270 人／週</td>
+              <td><strong>200 ～ 270 人／週</strong></td>
+              <td><strong>至少 18 個時段</strong></td>
             </tr>
           </tbody>
         </table>
-
-        <div class="quick-jump-row">
-          <a href="counter.html" class="btn btn-outline btn-sm">前往櫃檯結帳</a>
-          <a href="sales.html" class="btn btn-outline btn-sm">前往營收總計</a>
-          <a href="salary.html" class="btn btn-primary btn-sm">前往薪資與資金</a>
-        </div>
       </div>
     </section>
 
-    <!-- 5. 角色扮演玩法 -->
-    <section id="sec-roleplay" class="tab-panel">
-      <div class="rule-card">
-        <div class="rule-lead">補充: 單人分飾多角或揪人一起遊玩的小建議</div>
-        <p class="rule-warm">
-          這套系統沒有死板的通關條件，可以自由切換視角，演一段屬於森嶼的小故事。
-        </p>
-        <ul class="rule-list">
-          <li><strong>一個人玩時</strong>：可以從「院長與人資」開始，把招募、排班、發薪與資金跑過一遍，再切回「病患／櫃檯／醫師」替幾位不同症狀的病患看診，最後到「營收總計」看看今天的成績。</li>
-          <li><strong>和朋友一起玩時</strong>：可以分工由一人負責「櫃檯＋營收／發薪」、另一人負責「醫師＋招募排班」，或是輪流扮演怕吸鼻涕的小朋友、忘記帶卡的初診病患與細心的跟診護理師。</li>
-          <li><strong>遇到想重來的時候</strong>：隨時可以到「薪資與資金」按下重置，把一切歸零重新開張。</li>
-        </ul>
-        <div class="quick-jump-row">
-          <a href="index.html" class="btn btn-primary btn-sm">回到診所大廳</a>
+    <!-- 第二章：病患預約、20 人體驗上限與快速跳過 -->
+    <section id="ch-flow" class="guide-chapter">
+      <div class="guide-chapter-header">
+        <div>
+          <h2 class="guide-chapter-title">第二章：病患預約、20 人體驗上限與快速跳過</h2>
+          <p class="guide-chapter-sub">兼顧真實門診沉浸感與長期經營節奏，超過體驗上限的病患由系統以機率浮動數值跑完。</p>
         </div>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">步驟 A：先完成當月班表，再開放病患掛號預約</h3>
+        <ul class="step-list">
+          <li><strong>病患資料池（30 筆）</strong>：系統內建 30 筆不同姓名與基本狀況的病患資料，支援手動新增與一鍵「自動匯入病患」。</li>
+          <li><strong>班表完成後才啟用預約</strong>：當月班表確認儲存後，病患端才會依據開診時段與每時段 15 人上限開放預約；點選「自動匯入預約」可隨機帶入 <strong>5～15 筆</strong>預約紀錄。</li>
+        </ul>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">步驟 B：每月完整體驗上限 20 人與「快速跳過」條件</h3>
+        <ul class="step-list">
+          <li><strong>完整體驗上限 20 人</strong>：玩家每個月實際走完完整流程的病患資料以 <strong>20 人</strong>為上限；剩餘人數不會逐筆列出，而是以模擬看診人數與模擬營收數值計入當月總結。</li>
+          <li><strong>一般最低遊玩限制（8 人）</strong>：每個月至少要實際服務 <strong>8 位</strong>病患（任一崗位皆可），達到 8 人後即可開啟「<strong>快速跳過</strong>」提前結算該月看診營收數值。</li>
+          <li><strong>經營滿 4 個月全交員工例外</strong>：診所經營滿 <strong>4 個月</strong>後，院長可以選擇不給自己安排職務、全部交由員工營運；在此情況下可直接點選「<strong>快速跳過</strong>」。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 第三章：院長角色半自動分工 -->
+    <section id="ch-role" class="guide-chapter">
+      <div class="guide-chapter-header">
+        <div>
+          <h2 class="guide-chapter-title">第三章：院長扮演不同職務的半自動分工</h2>
+          <p class="guide-chapter-sub">玩家扮演「院長」可安排不同職務，體驗對應操作；另一個主要崗位則由系統自動生成模擬數值與資料。</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">角色分工對照</h3>
+        <ul class="step-list">
+          <li><strong>院長排為「醫師」</strong>：玩家親自看診、填寫診斷、處置、快篩、證明書與處方箋；<strong>櫃檯環節（掛號收費、初診建檔、結帳）</strong>由系統自動生成模擬資料與營收。</li>
+          <li><strong>院長排為「櫃檯」</strong>：玩家親自處理報到、初診建檔、收費找零與單據；<strong>醫師環節（診斷、處置與處方）</strong>可由系統自動生成模擬數值與資料。</li>
+          <li><strong>同段單一崗位限制</strong>：院長具全能支援能力，但同一日期同一時段只能擔任其中一個崗位。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 第四章：假單、日薪扣款與特休券 -->
+    <section id="ch-leave" class="guide-chapter">
+      <div class="guide-chapter-header">
+        <div>
+          <h2 class="guide-chapter-title">第四章：假單審批、日薪扣款與特休券</h2>
+          <p class="guide-chapter-sub">請假安排最小單位改為以「日」計算，經玩家確認批准後鎖定該日不可排班並影響薪資。</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">手動登錄與 15 個無名範本自動匯入（4～8 筆）</h3>
+        <ul class="step-list">
+          <li>系統儲存 <strong>15 個</strong>不寫名稱的請假範本；點選「自動匯入假單」會隨機帶入 <strong>4～8 筆</strong>待確認假單，並自動對應現有員工。</li>
+          <li>待玩家確認批准後，該員工該天即登記為請假，不能排班並納入薪資結算。</li>
+        </ul>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">基準日薪扣款（月薪 ÷ 30）與特休券例外</h3>
+        <ul class="step-list">
+          <li><strong>一般假別扣日薪</strong>：以「<strong>月薪總額 ÷ 30</strong>」計算（不分假別）。例如月薪 <code>36,000</code> 元 → <code>36,000 ÷ 30 = 1,200</code> 元，請假 1 天即扣 <code>-1,200</code> 元。</li>
+          <li><strong>特休須持特休券</strong>：持有「特休券」者可連續安排 <strong>5 天</strong>特休假期，且<strong>不扣薪水</strong>（時薪制不適用）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 第五章：五步驟排班流程 -->
+    <section id="ch-roster" class="guide-chapter">
+      <div class="guide-chapter-header">
+        <div>
+          <h2 class="guide-chapter-title">第五章：排班頁面五步驟與一週七日視圖</h2>
+          <p class="guide-chapter-sub">班表以「一週七日」呈現，每個時段每個職務上限 2 人，以 <code>職務(需求人數1人) - [人名1][人名2]</code> 空格顯示。</p>
+        </div>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">五步驟操作順序</h3>
+        <ol class="step-list">
+          <li><strong>確認該月所有員工假單</strong>：手動登錄或自動匯入 4～8 筆假單並確認批准。</li>
+          <li><strong>確認該月診所休息日／休息時段</strong>：設定休息時段並檢視難度容量警示。</li>
+          <li><strong>自動代入一般排班（月薪制員工）</strong>：一鍵幫月薪制員工在可行時段自動代入<strong>每週至少 5 天班、每天 2 個時段</strong>。</li>
+          <li><strong>手動調整細節</strong>：在一週七日班表中調整 <code>[人名1]</code>（必填）與 <code>[人名2]</code>（可多排，每職務上限 2 人）；<strong>無法排該班的員工不會出現在名單中</strong>。</li>
+          <li><strong>確認儲存班表</strong>。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 第六章：疲勞度、心情值、獎勵與辭職信 -->
+    <section id="ch-hr" class="guide-chapter">
+      <div class="guide-chapter-header">
+        <div>
+          <h2 class="guide-chapter-title">第六章：疲勞度、心情值、每月獎勵與辭職信</h2>
+          <p class="guide-chapter-sub">以觸發「發薪水」為一個月份推進，逐日推演疲勞與心情並延續至下個月。</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('fatigue-sample-drawer', this)">展開逐日疲勞與心情範例</button>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">1. 疲勞度計算（排班狀況・初始 15%）</h3>
+        <ul class="step-list">
+          <li><strong>正常排班時段</strong>：每個時段疲勞度 <strong>+1%</strong>。</li>
+          <li><strong>非正常排班天數（額外加碼每時段 +5%）</strong>：
+            <br>・條件一：連續排班天數超過 5 天，<strong>從第 6 天起</strong>算作非正常排班。
+            <br>・條件二：同天排班時段超過 2 個，<strong>從第 3 個時段起</strong>算作非正常排班。
+          </li>
+          <li><strong>休息日恢復</strong>：休息日每天疲勞度 <strong>-3%</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">2. 薪水期待值與心情值變化</h3>
+        <ul class="step-list">
+          <li><strong>薪水期待值成長</strong>：每次「發薪水」推進 1 個月；每滿 <strong>4 個月</strong>期待值乘以 <strong>1.1 倍</strong>（例如 <code>36,000 × 1.1 = 39,600</code>），最高上限為 <strong>1.7 倍</strong>。</li>
+          <li><strong>薪資低於期待值</strong>：結算薪資低於目前薪水期待值時，心情值 <strong>-10%</strong>。</li>
+          <li><strong>疲勞度超過 70%</strong>：當疲勞度達到／超過 70% 以上時，心情值開始下降，<strong>以「每天下降 5%」為上限</strong>，最低為 <strong>0%</strong>，數值直接延續到下個月。</li>
+        </ul>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">3. 每月獎勵道具（每樣每月限 1 份・合計上限 +30% 心情／-35% 疲勞）</h3>
+        <ul class="step-list">
+          <li><strong>表現獎金</strong>：當月薪資 <strong>× 0.05 倍</strong>（例如 <code>36,000 × 0.05 = 1,800</code> 元）→ 心情值 <strong>+10%</strong>。</li>
+          <li><strong>連續五日特休</strong>（時薪制不適用）→ 心情值 <strong>+10%</strong>、疲勞度 <strong>-20%</strong>。</li>
+          <li><strong>公司福利：特殊優惠券（餐食、美容）</strong>（例如一份 <code>5,000</code> 元）→ 心情值 <strong>+10%</strong>、疲勞度 <strong>-15%</strong>。</li>
+        </ul>
+      </div>
+
+      <div class="step-block">
+        <h3 class="step-heading">4. 心情低於 30% 的 80% 辭職機率與人事調動</h3>
+        <p class="step-text">
+          每月發薪結算後，當員工<strong>心情值低於 30%</strong> 時，有 <strong>80% 機率</strong>觸發辭職並寄出<strong>辭職信</strong>至「招募與排班 → 辭職信與調動」分頁，玩家可決定同意離職或調薪慰留。
+        </p>
+      </div>
+
+      <div id="fatigue-sample-drawer" class="example-drawer" style="display:none;">
+        <strong>逐日疲勞與心情推演範例（阿正・薪水符合預期）：</strong><br>
+        ・11/19 疲勞度達 70%，心情值原始 100%<br>
+        ・11/20 ～ 11/22 上班日疲勞升至 72% → 74% → 76%，心情值逐日 -5% 降至 95% → 90% → 85%<br>
+        ・11/23 休息日疲勞 -3% 降至 73%（心情 80%）；11/24 休息日疲勞降至 70%（心情保持 80%）<br>
+        ・11/25 ～ 11/29 上班日疲勞升至 80%，心情降至 55%；11/30 休息日疲勞降至 77%，心情結算為 <strong>50%</strong>，並直接延續至下個月。
       </div>
     </section>
   </main>
 
-  <script src="js/db.js?v=7"></script>
+  <script src="js/db.js?v=10"></script>
+  <script>
+    function toggleBlock(bodyId, btn) {
+      const el = document.getElementById(bodyId);
+      if (!el) return;
+      const isHidden = el.style.display === 'none';
+      el.style.display = isHidden ? 'block' : 'none';
+      if (btn) {
+        btn.textContent = isHidden ? '收合逐日疲勞與心情範例' : '展開逐日疲勞與心情範例';
+      }
+    }
+
+    function filterChapter(chapterId, clickedBtn) {
+      document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+      if (clickedBtn) clickedBtn.classList.add('active');
+
+      document.querySelectorAll('.guide-chapter').forEach(sec => {
+        if (chapterId === 'all' || sec.id === chapterId) {
+          sec.style.display = 'block';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+    }
+  </script>
 </body>
 </html>
