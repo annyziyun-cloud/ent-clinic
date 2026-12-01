@@ -5,320 +5,685 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>病患端 - 森嶼耳鼻喉科診所</title>
   <link rel="stylesheet" href="css/style.css?v=5">
+  <style>
+    .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .block-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .block-sub {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .collapsible-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .nhi-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: var(--bg);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .nhi-card.active-card {
+      border: 2px solid var(--primary);
+      background: var(--surface);
+      box-shadow: 0 4px 12px rgba(45, 106, 94, 0.08);
+    }
+
+    .nhi-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .nhi-serial {
+      font-family: monospace;
+      font-size: 0.92rem;
+      letter-spacing: 1px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .nhi-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .lock-banner {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.65;
+    }
+
+    .open-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+  </style>
 </head>
 <body>
   <nav class="navbar">
     <a href="index.html" class="navbar-brand">森嶼耳鼻喉科診所</a>
     <div class="nav-links">
       <a href="index.html">大廳</a>
-      <a href="patient.html">病患端</a>
+      <a href="patient.html" class="active">病患端</a>
       <a href="counter.html">櫃檯端</a>
       <a href="doctor.html">醫師端</a>
       <a href="sales.html">營收總計</a>
-      <a href="salary.html" class="active">薪資與資金</a>
+      <a href="salary.html">薪資與資金</a>
       <a href="hiring.html">招募與排班</a>
+      <a href="rules.html">遊玩須知</a>
     </div>
   </nav>
 
   <main class="container">
-    <h1 class="page-title">病患專區</h1>
+    <h1 class="page-title">病患端：數位健保卡與預約掛號</h1>
 
-    <div class="sub-tabs">
-      <button class="tab-btn active" onclick="switchTab('tab-card', this)">1. 數位健保卡</button>
-      <button class="tab-btn" onclick="switchTab('tab-booking', this)">2. 診所掛號／預約</button>
-      <button class="tab-btn" onclick="switchTab('tab-query', this)">3. 掛號紀錄查詢</button>
+    <!-- 區塊 1：數位健保卡管理 -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">數位健保卡管理</h2>
+          <p class="block-sub">建立多張數位健保卡並切換目前看診身分，卡號會自動產生 12 碼序號。</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="toggleBlock('nhi-form-body', this)">展開核發新卡</button>
+      </div>
+
+      <div id="nhi-form-body" class="collapsible-body" style="display:none;">
+        <form id="form-create-card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="card-name">姓名</label>
+              <input type="text" id="card-name" class="form-control" placeholder="請輸入姓名" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="card-gender">性別</label>
+              <select id="card-gender" class="form-control" required>
+                <option value="女">女</option>
+                <option value="男">男</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="card-dob">出生年月日</label>
+              <input type="date" id="card-dob" class="form-control" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">建立數位健保卡</button>
+        </form>
+      </div>
+
+      <div id="cards-list" class="card-grid"></div>
     </div>
 
-    <!-- 分頁 1：數位健保卡 -->
-    <section id="tab-card" class="tab-panel active">
-      <h2 class="section-title">我的數位健保卡</h2>
-
-      <div id="card-display-area"></div>
-      <div id="card-switcher" class="card-switcher"></div>
-
-      <hr class="divider">
-
-      <h2 class="section-title">建立新健保卡</h2>
-      <form id="form-new-card">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="card-name">姓名</label>
-            <input type="text" id="card-name" class="form-control" placeholder="請輸入姓名" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="card-gender">性別</label>
-            <select id="card-gender" class="form-control" required>
-              <option value="女">女</option>
-              <option value="男">男</option>
-              <option value="其他">其他</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="card-dob">出生日期</label>
-            <input type="date" id="card-dob" class="form-control" required>
-          </div>
+    <!-- 區塊 2：病患基本資料池（30 筆手動／自動匯入） -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">病患基本資料池（支援手動與自動匯入・內建 30 筆資料）</h2>
+          <p class="block-sub" id="patient-pool-summary">目前已建檔病患資料載入中…</p>
         </div>
-        <button type="submit" class="btn btn-primary">核發數位健保卡</button>
-      </form>
-    </section>
-
-    <!-- 分頁 2：診所掛號／預約 -->
-    <section id="tab-booking" class="tab-panel">
-      <h2 class="section-title">線上預約掛號</h2>
-      <form id="form-booking">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="bk-date">看診日期</label>
-            <input type="date" id="bk-date" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bk-session">看診時段</label>
-            <select id="bk-session" class="form-control" required>
-              <option value="早診">早診（09:00 - 12:00）</option>
-              <option value="午診">午診（14:30 - 17:30）</option>
-              <option value="晚診">晚診（18:30 - 21:00）</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bk-name">病患姓名</label>
-            <input type="text" id="bk-name" class="form-control" placeholder="請輸入姓名" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="bk-phone">聯絡電話</label>
-            <input type="tel" id="bk-phone" class="form-control" placeholder="例如：0912345678" required>
-          </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="importRandomPatients(5)">自動匯入病患（隨機 5 筆）</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('patient-add-body', this)">展開手動新增</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="toggleBlock('patient-list-body', this)">展開病患清冊</button>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="bk-note">簡短備註（選填）</label>
-          <input type="text" id="bk-note" class="form-control" placeholder="例如：喉嚨不舒服、流鼻水">
+      </div>
+
+      <div id="patient-add-body" class="collapsible-body" style="display:none;">
+        <form id="form-add-patient">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="pt-name">姓名</label>
+              <input type="text" id="pt-name" class="form-control" placeholder="請輸入病患姓名" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pt-gender">性別</label>
+              <select id="pt-gender" class="form-control">
+                <option value="女">女</option>
+                <option value="男">男</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pt-dob">出生年月日</label>
+              <input type="date" id="pt-dob" class="form-control" value="1996-05-01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pt-phone">聯絡電話</label>
+              <input type="tel" id="pt-phone" class="form-control" placeholder="0912-345-678" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pt-blood">血型</label>
+              <select id="pt-blood" class="form-control">
+                <option value="A型">A型</option>
+                <option value="B型">B型</option>
+                <option value="O型">O型</option>
+                <option value="AB型">AB型</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="pt-allergy">過敏史／基本狀況</label>
+              <input type="text" id="pt-allergy" class="form-control" placeholder="無 或 藥物／食物過敏">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">儲存病患資料</button>
+        </form>
+      </div>
+
+      <div id="patient-list-body" class="collapsible-body" style="display:none;">
+        <div id="patient-pool-list" class="record-list"></div>
+      </div>
+    </div>
+
+    <!-- 區塊 3：診所掛號／預約（需確認當月班表後才啟用） -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">診所掛號／預約（每時段上限 15 人・依開診時段開放）</h2>
+          <p class="block-sub">當月班表確認儲存後才開放預約；系統會依開診時段與 15 人上限過濾可預約時段。</p>
         </div>
-        <button type="submit" class="btn btn-primary">送出預約掛號</button>
-      </form>
+        <button type="button" id="btn-auto-bookings" class="btn btn-outline btn-sm" onclick="importRandomBookings()">自動匯入預約（隨機 5～15 筆）</button>
+      </div>
 
-      <!-- 預約成功通知區 -->
-      <div id="booking-notice" style="display: none;"></div>
-    </section>
+      <div id="booking-schedule-gate"></div>
 
-    <!-- 分頁 3：掛號紀錄查詢 -->
-    <section id="tab-query" class="tab-panel">
-      <h2 class="section-title">查詢與管理掛號紀錄</h2>
-      <form id="form-query">
-        <div class="form-grid">
-          <div class="form-group">
-            <label class="form-label" for="q-name">病患姓名</label>
-            <input type="text" id="q-name" class="form-control" placeholder="請輸入預約時的姓名" required>
+      <div id="booking-form-wrap" class="collapsible-body">
+        <form id="form-booking">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="bk-name">預約人姓名</label>
+              <input type="text" id="bk-name" class="form-control" placeholder="請輸入姓名" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bk-phone">聯絡電話</label>
+              <input type="tel" id="bk-phone" class="form-control" placeholder="請輸入手機號碼" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bk-date">預約日期</label>
+              <input type="date" id="bk-date" class="form-control" onchange="refreshBookingSessionOptions()" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bk-session">預約看診時段</label>
+              <select id="bk-session" class="form-control" required></select>
+            </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="q-phone">聯絡電話</label>
-            <input type="tel" id="q-phone" class="form-control" placeholder="請輸入預約時的電話" required>
+            <label class="form-label" for="bk-note">不適症狀或備註（選填）</label>
+            <input type="text" id="bk-note" class="form-control" placeholder="例如：喉嚨痛、流鼻水、耳悶">
           </div>
-        </div>
-        <button type="submit" class="btn btn-primary">登入查詢</button>
-      </form>
+          <button type="submit" class="btn btn-primary btn-sm">確認預約</button>
+        </form>
+      </div>
+    </div>
 
-      <div id="query-results" class="record-list"></div>
-    </section>
+    <!-- 區塊 4：預約查詢、修改與回診提醒 -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">預約查詢、修改與回診提醒</h2>
+          <p class="block-sub">查看目前預約紀錄、調整時段、取消預約，或一鍵預約醫師排定的回診。</p>
+        </div>
+      </div>
+
+      <div id="followup-reminders" style="margin-top:12px;"></div>
+
+      <div class="filter-bar" style="margin-top:12px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="filter-phone">依電話篩選預約</label>
+          <input type="text" id="filter-phone" class="form-control" placeholder="輸入電話或留空顯示全部" oninput="renderBookings()">
+        </div>
+      </div>
+
+      <div id="bookings-list" class="record-list"></div>
+    </div>
   </main>
 
-  <script src="js/db.js"></script>
+  <script src="js/db.js?v=10"></script>
   <script>
-    // 預設掛號日期為今天
-    const todayStr = new Date().toISOString().split('T')[0];
-    document.getElementById('bk-date').value = todayStr;
+    const ACTIVE_CARD_KEY = 'ent_active_nhi_card_id';
+    const SESSIONS = ['早診', '午診', '晚診'];
 
-    // ================= 1. 數位健保卡邏輯 =================
-    let currentCardId = null;
-
-    function renderCards() {
-      const cards = DB.getCards();
-      const displayArea = document.getElementById('card-display-area');
-      const switcher = document.getElementById('card-switcher');
-
-      if (cards.length === 0) {
-        displayArea.innerHTML = '<div class="placeholder-box">尚未建立任何數位健保卡，請於下方填寫資料核發新卡。</div>';
-        switcher.innerHTML = '';
-        return;
+    function toggleBlock(bodyId, btn) {
+      const el = document.getElementById(bodyId);
+      if (!el) return;
+      const isHidden = el.style.display === 'none';
+      el.style.display = isHidden ? 'block' : 'none';
+      if (btn) {
+        if (btn.textContent.startsWith('展開')) {
+          btn.textContent = btn.textContent.replace('展開', '收合');
+        } else if (btn.textContent.startsWith('收合')) {
+          btn.textContent = btn.textContent.replace('收合', '展開');
+        }
       }
-
-      if (!currentCardId || !cards.some(c => c.id === currentCardId)) {
-        currentCardId = cards[0].id;
-      }
-
-      const activeCard = cards.find(c => c.id === currentCardId);
-      displayArea.innerHTML = `
-        <div class="nhi-card-wrapper">
-          <div class="nhi-card">
-            <div class="nhi-card-header">
-              <span class="nhi-card-title">全民健康保險卡</span>
-              <span class="nhi-card-sub">數位模擬卡</span>
-            </div>
-            <div class="nhi-card-serial">${activeCard.serialNumber}</div>
-            <div class="nhi-card-info">
-              <div>
-                <span class="nhi-info-label">姓名</span>
-                <span class="nhi-info-value">${activeCard.name}</span>
-              </div>
-              <div>
-                <span class="nhi-info-label">性別</span>
-                <span class="nhi-info-value">${activeCard.gender}</span>
-              </div>
-              <div>
-                <span class="nhi-info-label">出生日期</span>
-                <span class="nhi-info-value">${activeCard.dob}</span>
-              </div>
-              <div style="display:flex; align-items:flex-end; justify-content:flex-end;">
-                <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.18); color:#fff;" onclick="handleDeleteCard('${activeCard.id}')">刪除此卡</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      switcher.innerHTML = cards.map(c => `
-        <button type="button" class="card-chip ${c.id === currentCardId ? 'active' : ''}" onclick="selectCard('${c.id}')">
-          ${c.name}（${c.serialNumber.slice(-4)}）
-        </button>
-      `).join('');
     }
 
-    function selectCard(id) {
-      currentCardId = id;
+    function getActiveCardId() {
+      return localStorage.getItem(ACTIVE_CARD_KEY) || '';
+    }
+
+    function setActiveCardId(id) {
+      localStorage.setItem(ACTIVE_CARD_KEY, id);
+      applyActiveCardToBookingForm();
       renderCards();
+      renderFollowUpReminders();
     }
 
-    function handleDeleteCard(id) {
-      if (confirm('確定要刪除這張數位健保卡嗎？')) {
-        DB.deleteCard(id);
+    function applyActiveCardToBookingForm() {
+      const cards = DB.getCards();
+      const activeId = getActiveCardId();
+      const activeCard = cards.find(c => c.id === activeId) || cards[0];
+      if (!activeCard) return;
+
+      const nameInput = document.getElementById('bk-name');
+      if (nameInput && !nameInput.value.trim()) {
+        nameInput.value = activeCard.name;
+      }
+
+      const matchedPatient = DB.getPatients().find(p => p.name === activeCard.name);
+      const phoneInput = document.getElementById('bk-phone');
+      if (matchedPatient && phoneInput && !phoneInput.value.trim()) {
+        phoneInput.value = matchedPatient.phone;
+      }
+    }
+
+    // 區塊 1：數位健保卡
+    document.getElementById('form-create-card').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('card-name').value.trim();
+      const gender = document.getElementById('card-gender').value;
+      const dob = document.getElementById('card-dob').value;
+      if (!name || !dob) return;
+
+      const created = DB.addCard({ name, gender, dob });
+      setActiveCardId(created.id);
+      this.reset();
+    });
+
+    function switchCard(cardId) {
+      setActiveCardId(cardId);
+    }
+
+    function removeCard(cardId) {
+      if (!confirm('確定要移除這張數位健保卡嗎？')) return;
+      DB.deleteCard(cardId);
+      if (getActiveCardId() === cardId) {
+        const remaining = DB.getCards();
+        setActiveCardId(remaining.length > 0 ? remaining[0].id : '');
+      } else {
         renderCards();
       }
     }
 
-    document.getElementById('form-new-card').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const newCard = DB.addCard({
-        name: document.getElementById('card-name').value,
-        gender: document.getElementById('card-gender').value,
-        dob: document.getElementById('card-dob').value
-      });
-      currentCardId = newCard.id;
-      this.reset();
-      renderCards();
-    });
-
-    // ================= 2. 診所掛號／預約邏輯 =================
-    document.getElementById('form-booking').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const bk = DB.addBooking({
-        date: document.getElementById('bk-date').value,
-        session: document.getElementById('bk-session').value,
-        name: document.getElementById('bk-name').value,
-        phone: document.getElementById('bk-phone').value,
-        note: document.getElementById('bk-note').value
-      });
-
-      const notice = document.getElementById('booking-notice');
-      notice.style.display = 'block';
-      notice.innerHTML = `
-        <div class="notice-card">
-          <div class="notice-title">預約成功通知</div>
-          <div class="notice-detail">
-            <div>病患姓名：${bk.name}（${bk.phone}）</div>
-            <div>預約日期：${bk.date}</div>
-            <div>看診時段：${bk.session}</div>
-            <div>目前狀態：<span class="badge">${getStatusLabel(bk.status)}</span></div>
-            ${bk.note ? `<div>備註事項：${bk.note}</div>` : ''}
-          </div>
-        </div>
-      `;
-
-      this.reset();
-      document.getElementById('bk-date').value = todayStr;
-    });
-
-    // ================= 3. 掛號紀錄查詢／調整／取消／回診提醒邏輯 =================
-    let lastQuery = { name: '', phone: '' };
-
-    document.getElementById('form-query').addEventListener('submit', function(e) {
-      e.preventDefault();
-      lastQuery.name = document.getElementById('q-name').value.trim();
-      lastQuery.phone = document.getElementById('q-phone').value.trim();
-      renderQueryResults();
-    });
-
-    function renderQueryResults() {
-      const container = document.getElementById('query-results');
-      if (!lastQuery.name || !lastQuery.phone) return;
-
-      const list = DB.getBookings().filter(
-        b => b.name === lastQuery.name && b.phone === lastQuery.phone
-      );
-
-      if (list.length === 0) {
-        container.innerHTML = '<p class="empty-text">查無相符的掛號紀錄，請確認姓名與電話是否正確。</p>';
+    function renderCards() {
+      const cards = DB.getCards();
+      const container = document.getElementById('cards-list');
+      if (cards.length === 0) {
+        container.innerHTML = '<p class="empty-text">目前尚未建立數位健保卡，可點選上方「展開核發新卡」建立。</p>';
         return;
       }
 
-      container.innerHTML = list.map(b => {
-        const isEditable = b.status === 'booked';
-        const badgeClass = b.status === 'cancelled'
-          ? 'badge badge-cancelled'
-          : (b.status === 'done' ? 'badge badge-done' : 'badge');
+      let activeId = getActiveCardId();
+      if (!cards.some(c => c.id === activeId)) {
+        activeId = cards[0].id;
+        localStorage.setItem(ACTIVE_CARD_KEY, activeId);
+      }
 
-        // 檢查是否有醫師設定的回診追蹤提醒
-        let followUpHtml = '';
-        if (b.status === 'done' && b.diagnosis && b.diagnosis.followUp && b.diagnosis.followUp.needed) {
-          const fu = b.diagnosis.followUp;
-          const baseDate = new Date(b.date);
-          baseDate.setDate(baseDate.getDate() + (Number(fu.days) || 3));
-          const suggestedDate = baseDate.toISOString().split('T')[0];
-          const safeNote = (fu.note || '醫師建議回診追蹤').replace(/'/g, '');
-
-          followUpHtml = `
-            <div class="followup-banner">
-              <div><strong>醫師回診追蹤提醒</strong></div>
-              <div style="margin:4px 0 10px; color:var(--muted);">
-                建議回診日期：<strong>${suggestedDate}</strong>（${fu.days} 天後）<br>
-                追蹤事項：${safeNote}
-              </div>
-              <button type="button" class="btn btn-primary btn-sm" onclick="quickFollowUp('${b.name}', '${b.phone}', '${suggestedDate}', '${safeNote}')">一鍵預約回診</button>
-            </div>
-          `;
-        }
-
+      container.innerHTML = cards.map(card => {
+        const isActive = card.id === activeId;
         return `
-          <div class="record-item">
+          <div class="nhi-card ${isActive ? 'active-card' : ''}">
+            <div class="nhi-card-top">
+              <strong>${card.name}</strong>
+              <span class="badge ${isActive ? 'badge-done' : ''}">${isActive ? '使用中' : '未啟用'}</span>
+            </div>
+            <div class="nhi-serial">${card.serialNumber}</div>
+            <div class="nhi-meta">
+              性別：${card.gender} ／ 生日：${card.dob}（${calculateAge(card.dob)}）
+            </div>
+            <div class="record-actions">
+              ${!isActive ? `<button type="button" class="btn btn-primary btn-sm" onclick="switchCard('${card.id}')">切換使用此卡</button>` : ''}
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeCard('${card.id}')">移除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 區塊 2：30 筆病患基本資料池（手動＋自動匯入）
+    function importRandomPatients(count = 5) {
+      if (typeof PATIENT_POOL === 'undefined' || PATIENT_POOL.length === 0) return;
+      const data = DB.load();
+      const existingNames = new Set((data.patients || []).map(p => p.name));
+      const available = PATIENT_POOL.filter(p => !existingNames.has(p.name));
+      if (available.length === 0) {
+        return alert('30 筆預設病患資料已全部匯入完畢！你仍可手動新增病患。');
+      }
+      const picked = [...available].sort(() => Math.random() - 0.5).slice(0, Math.min(count, available.length));
+      picked.forEach((p, idx) => {
+        data.patients.unshift({
+          id: 'pt_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+          name: p.name,
+          dob: p.dob,
+          gender: p.gender,
+          phone: p.phone,
+          bloodType: p.bloodType || 'O型',
+          allergies: p.allergies || '無',
+          height: p.height || '165',
+          weight: p.weight || '58',
+          note: p.note || '',
+          cardNumber: generateSerialNumber(),
+          updatedAt: new Date().toISOString()
+        });
+      });
+      DB.save(data);
+      renderPatientPool();
+      alert(`已自動匯入 ${picked.length} 筆病患資料（${picked.map(x => x.name).join('、')}）！`);
+    }
+
+    document.getElementById('form-add-patient').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('pt-name').value.trim();
+      const gender = document.getElementById('pt-gender').value;
+      const dob = document.getElementById('pt-dob').value;
+      const phone = document.getElementById('pt-phone').value.trim();
+      const bloodType = document.getElementById('pt-blood').value;
+      const allergies = document.getElementById('pt-allergy').value.trim() || '無';
+      if (!name || !phone) return;
+
+      DB.savePatient({
+        name,
+        gender,
+        dob,
+        phone,
+        bloodType,
+        allergies,
+        height: '165',
+        weight: '58',
+        cardNumber: generateSerialNumber()
+      });
+
+      this.reset();
+      document.getElementById('pt-dob').value = '1996-05-01';
+      renderPatientPool();
+      alert(`已儲存病患「${name}」基本資料！`);
+    });
+
+    function renderPatientPool() {
+      const patients = DB.getPatients();
+      const poolTotal = typeof PATIENT_POOL !== 'undefined' ? PATIENT_POOL.length : 30;
+      document.getElementById('patient-pool-summary').textContent =
+        `目前系統已建檔 ${patients.length} 位病患（預設資料池共 ${poolTotal} 筆不同姓名與基本狀況）。`;
+
+      const listEl = document.getElementById('patient-pool-list');
+      if (patients.length === 0) {
+        listEl.innerHTML = '<p class="empty-text">尚未匯入或新增病患資料，可點選「自動匯入病患」或「展開手動新增」。</p>';
+        return;
+      }
+
+      listEl.innerHTML = patients.map(p => `
+        <div class="record-item">
+          <div class="record-header">
+            <strong>${p.name}（${p.gender}・${calculateAge(p.dob)}）</strong>
+            <span class="badge">血型 ${p.bloodType || 'O型'}</span>
+          </div>
+          <div class="nhi-meta">
+            電話：${p.phone} ／ 過敏史：<strong>${p.allergies || '無'}</strong> ／ 卡號：${p.cardNumber}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 區塊 3：診所掛號／預約（需確認當月班表後才啟用）
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('bk-date').value = todayStr;
+
+    function getScheduleForDate(dateStr) {
+      if (!dateStr) return null;
+      const monthStr = dateStr.slice(0, 7);
+      const data = DB.load();
+      const sched = data.hiring && data.hiring.schedules ? data.hiring.schedules[monthStr] : null;
+      if (!sched || !sched.confirmed) return null;
+      return { monthStr, sched, daySlots: (sched.days && sched.days[dateStr]) || null };
+    }
+
+    function getBookedCountInSlot(dateStr, session) {
+      return DB.getBookings().filter(
+        b => b.date === dateStr && b.session === session && b.status !== 'cancelled'
+      ).length;
+    }
+
+    function refreshBookingSessionOptions() {
+      const dateStr = document.getElementById('bk-date').value;
+      const sessionSelect = document.getElementById('bk-session');
+      const gateEl = document.getElementById('booking-schedule-gate');
+      const formWrap = document.getElementById('booking-form-wrap');
+      const autoBtn = document.getElementById('btn-auto-bookings');
+
+      const info = getScheduleForDate(dateStr);
+      const monthLabel = dateStr ? dateStr.slice(0, 7) : '當月';
+
+      if (!info) {
+        gateEl.innerHTML = `
+          <div class="lock-banner">
+            尚未開放掛號預約：請先至「招募與排班」完成 <strong>${monthLabel}</strong> 班表並按下「確認儲存班表」，系統才會依開診時段開放預約。
+          </div>
+        `;
+        formWrap.style.display = 'none';
+        if (autoBtn) autoBtn.disabled = true;
+        sessionSelect.innerHTML = '<option value="">請先確認當月班表</option>';
+        return;
+      }
+
+      formWrap.style.display = 'block';
+      if (autoBtn) autoBtn.disabled = false;
+
+      const openSessions = [];
+      SESSIONS.forEach(sess => {
+        const slot = info.daySlots ? info.daySlots[sess] : null;
+        const isRest = !slot || !!slot.isRest;
+        const bookedCount = getBookedCountInSlot(dateStr, sess);
+        const remaining = Math.max(0, MAX_PATIENTS_PER_SLOT - bookedCount);
+
+        if (!isRest && remaining > 0) {
+          openSessions.push({ sess, bookedCount, remaining });
+        }
+      });
+
+      if (openSessions.length === 0) {
+        gateEl.innerHTML = `
+          <div class="lock-banner">
+            ${dateStr} 目前無可預約時段（可能為診所休息時段或各時段皆已達 ${MAX_PATIENTS_PER_SLOT} 人上限）。
+          </div>
+        `;
+        sessionSelect.innerHTML = '<option value="">今日無可預約時段</option>';
+        return;
+      }
+
+      gateEl.innerHTML = `
+        <div class="open-banner">
+          <strong>${monthLabel} 班表已確認</strong>：${dateStr} 開放預約時段為 <strong>${openSessions.map(o => `${o.sess}（剩餘 ${o.remaining} 名額）`).join('、')}</strong>（每時段最多 ${MAX_PATIENTS_PER_SLOT} 人）。
+        </div>
+      `;
+
+      sessionSelect.innerHTML = openSessions
+        .map(o => `<option value="${o.sess}">${o.sess}（已約 ${o.bookedCount}/${MAX_PATIENTS_PER_SLOT} 人）</option>`)
+        .join('');
+    }
+
+    document.getElementById('form-booking').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('bk-name').value.trim();
+      const phone = document.getElementById('bk-phone').value.trim();
+      const date = document.getElementById('bk-date').value;
+      const session = document.getElementById('bk-session').value;
+      const note = document.getElementById('bk-note').value.trim();
+
+      if (!name || !phone || !date || !session) {
+        return alert('請確認當月班表已儲存並選擇可預約時段。');
+      }
+
+      if (getBookedCountInSlot(date, session) >= MAX_PATIENTS_PER_SLOT) {
+        return alert(`${date} ${session} 已達 ${MAX_PATIENTS_PER_SLOT} 人上限，請改選其他時段。`);
+      }
+
+      DB.addBooking({ name, phone, date, session, note });
+      this.reset();
+      document.getElementById('bk-date').value = date;
+      applyActiveCardToBookingForm();
+      refreshBookingSessionOptions();
+      renderBookings();
+      alert(`已成功預約 ${date} ${session}！`);
+    });
+
+    // 一鍵自動匯入 5～15 筆預約紀錄（依已確認班表之開診時段與 15 人上限分配）
+    function importRandomBookings() {
+      const dateStr = document.getElementById('bk-date').value || todayStr;
+      const info = getScheduleForDate(dateStr);
+      if (!info) {
+        return alert(`請先至「招募與排班」完成 ${dateStr.slice(0, 7)} 班表並確認儲存，才能匯入預約！`);
+      }
+
+      const monthStr = dateStr.slice(0, 7);
+      const data = DB.load();
+      const schedDays = info.sched.days || {};
+
+      // 蒐集本月所有「非休息」且尚未額滿（< 15 人）的日期與時段
+      const availableSlots = [];
+      Object.keys(schedDays).sort().forEach(d => {
+        if (!d.startsWith(monthStr)) return;
+        const dayObj = schedDays[d] || {};
+        SESSIONS.forEach(sess => {
+          const slot = dayObj[sess];
+          if (!slot || slot.isRest) return;
+          const currentCnt = (data.bookings || []).filter(
+            b => b.date === d && b.session === sess && b.status !== 'cancelled'
+          ).length;
+          if (currentCnt < MAX_PATIENTS_PER_SLOT) {
+            availableSlots.push({ date: d, session: sess, count: currentCnt });
+          }
+        });
+      });
+
+      if (availableSlots.length === 0) {
+        return alert(`${monthStr} 已確認班表中沒有可預約的開診時段（或皆已滿 15 人）。`);
+      }
+
+      const sourcePool = (data.patients && data.patients.length > 0)
+        ? data.patients
+        : (typeof PATIENT_POOL !== 'undefined' ? PATIENT_POOL : []);
+
+      if (sourcePool.length === 0) return alert('無可用病患資料。');
+
+      const targetCount = Math.floor(Math.random() * 11) + 5; // 5～15 筆
+      let addedCount = 0;
+
+      for (let i = 0; i < targetCount; i++) {
+        const slot = availableSlots.find(s => s.count < MAX_PATIENTS_PER_SLOT);
+        if (!slot) break;
+
+        const pt = sourcePool[Math.floor(Math.random() * sourcePool.length)];
+        data.bookings.unshift({
+          id: 'bk_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 10000),
+          name: pt.name,
+          phone: pt.phone,
+          date: slot.date,
+          session: slot.session,
+          note: pt.note || '門診預約看診',
+          status: 'booked',
+          visitType: null,
+          cardNumber: pt.cardNumber || '',
+          queueNumber: null,
+          diagnosis: null,
+          prescription: [],
+          payment: null,
+          createdAt: new Date().toISOString()
+        });
+        slot.count += 1;
+        addedCount += 1;
+      }
+
+      DB.save(data);
+      refreshBookingSessionOptions();
+      renderBookings();
+      alert(`已自動匯入 ${addedCount} 筆預約紀錄（依 ${monthStr} 開診時段與每時段 15 人上限分配）！`);
+    }
+
+    // 區塊 4：預約查詢、修改與回診提醒
+    function renderFollowUpReminders() {
+      const cards = DB.getCards();
+      const activeCard = cards.find(c => c.id === getActiveCardId()) || cards[0];
+      const container = document.getElementById('followup-reminders');
+
+      const reminders = DB.getBookings().filter(b => {
+        if (!b.diagnosis || !b.diagnosis.followUp || !b.diagnosis.followUp.needed) return false;
+        if (!activeCard) return true;
+        return b.name === activeCard.name;
+      });
+
+      if (reminders.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = reminders.map(item => {
+        const fu = item.diagnosis.followUp;
+        return `
+          <div class="record-item" style="border-left:4px solid var(--primary); margin-bottom:10px;">
             <div class="record-header">
-              <strong>${b.date} ｜ ${b.session}</strong>
-              <span class="${badgeClass}">${getStatusLabel(b.status)}</span>
+              <strong>回診提醒：${item.name}</strong>
+              <span class="badge badge-warm">建議回診：${fu.date || '近期'}</span>
             </div>
-            <div style="font-size: 0.92rem; color: var(--muted);">
-              姓名：${b.name} ／ 電話：${b.phone}
-              ${b.note ? `<br>備註：${b.note}` : ''}
+            <div class="nhi-meta">
+              回診原因：${fu.reason || '耳鼻喉科追蹤檢查'}
             </div>
-
-            ${followUpHtml}
-
-            ${isEditable ? `
+            ${fu.date ? `
               <div class="record-actions">
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleEdit('${b.id}')">調整日期／時段</button>
-                <button type="button" class="btn btn-danger-outline btn-sm" onclick="cancelBooking('${b.id}')">取消掛號</button>
-              </div>
-              <div id="edit-${b.id}" class="edit-box">
-                <div class="form-grid">
-                  <div class="form-group">
-                    <label class="form-label">新看診日期</label>
-                    <input type="date" id="edit-date-${b.id}" class="form-control" value="${b.date}">
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">新看診時段</label>
-                    <select id="edit-session-${b.id}" class="form-control">
-                      <option value="早診" ${b.session === '早診' ? 'selected' : ''}>早診（09:00 - 12:00）</option>
-                      <option value="午診" ${b.session === '午診' ? 'selected' : ''}>午診（14:30 - 17:30）</option>
-                      <option value="晚診" ${b.session === '晚診' ? 'selected' : ''}>晚診（18:30 - 21:00）</option>
-                    </select>
-                  </div>
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" onclick="saveEdit('${b.id}')">儲存變更</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="bookFollowUp('${item.id}')">一鍵預約回診（${fu.date}）</button>
               </div>
             ` : ''}
           </div>
@@ -326,39 +691,111 @@
       }).join('');
     }
 
-    function toggleEdit(id) {
-      const box = document.getElementById('edit-' + id);
-      if (box) box.classList.toggle('open');
-    }
+    function bookFollowUp(sourceBookingId) {
+      const src = DB.getBookings().find(b => b.id === sourceBookingId);
+      if (!src || !src.diagnosis || !src.diagnosis.followUp || !src.diagnosis.followUp.date) return;
 
-    function saveEdit(id) {
-      const newDate = document.getElementById('edit-date-' + id).value;
-      const newSession = document.getElementById('edit-session-' + id).value;
-      if (!newDate) return;
-      DB.updateBooking(id, { date: newDate, session: newSession });
-      renderQueryResults();
-    }
-
-    function cancelBooking(id) {
-      if (confirm('確定要取消這筆掛號嗎？')) {
-        DB.updateBooking(id, { status: 'cancelled' });
-        renderQueryResults();
+      const targetDate = src.diagnosis.followUp.date;
+      const info = getScheduleForDate(targetDate);
+      if (!info) {
+        return alert(`${targetDate} 所在月份尚未確認儲存班表，請先至「招募與排班」完成班表。`);
       }
+
+      const openSess = SESSIONS.find(s => {
+        const slot = info.daySlots && info.daySlots[s];
+        return slot && !slot.isRest && getBookedCountInSlot(targetDate, s) < MAX_PATIENTS_PER_SLOT;
+      });
+
+      if (!openSess) {
+        return alert(`${targetDate} 無可預約時段或已達 15 人上限。`);
+      }
+
+      DB.addBooking({
+        name: src.name,
+        phone: src.phone,
+        date: targetDate,
+        session: openSess,
+        note: `回診追蹤：${src.diagnosis.followUp.reason || ''}`
+      });
+      refreshBookingSessionOptions();
+      renderBookings();
+      alert(`已為 ${src.name} 預約 ${targetDate} ${openSess} 回診！`);
     }
 
-    function quickFollowUp(name, phone, date, note) {
-      document.getElementById('bk-name').value = name;
-      document.getElementById('bk-phone').value = phone;
-      document.getElementById('bk-date').value = date;
-      document.getElementById('bk-note').value = '回診追蹤：' + note;
-      document.getElementById('booking-notice').style.display = 'none';
+    function editBooking(bookingId) {
+      const bk = DB.getBookings().find(b => b.id === bookingId);
+      if (!bk) return;
+      const newDate = prompt('請輸入新的預約日期（YYYY-MM-DD）：', bk.date);
+      if (!newDate) return;
+      const info = getScheduleForDate(newDate);
+      if (!info) {
+        return alert(`${newDate} 尚未確認當月班表，無法改期至此日。`);
+      }
+      const newSession = prompt('請輸入新的看診時段（早診 / 午診 / 晚診）：', bk.session);
+      if (!newSession || !SESSIONS.includes(newSession)) return;
 
-      const bookingTabBtn = document.querySelectorAll('.tab-btn')[1];
-      switchTab('tab-booking', bookingTabBtn);
+      const slot = info.daySlots && info.daySlots[newSession];
+      if (!slot || slot.isRest) {
+        return alert(`${newDate} ${newSession} 為休息時段，無法排入。`);
+      }
+      if (getBookedCountInSlot(newDate, newSession) >= MAX_PATIENTS_PER_SLOT) {
+        return alert(`${newDate} ${newSession} 已達 15 人上限。`);
+      }
+
+      DB.updateBooking(bookingId, { date: newDate, session: newSession });
+      refreshBookingSessionOptions();
+      renderBookings();
     }
 
-    // 頁面載入時渲染健保卡
+    function cancelBooking(bookingId) {
+      if (!confirm('確定要取消這筆預約嗎？')) return;
+      DB.updateBooking(bookingId, { status: 'cancelled' });
+      refreshBookingSessionOptions();
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const phoneFilter = (document.getElementById('filter-phone').value || '').trim();
+      const list = DB.getBookings().filter(b => !phoneFilter || (b.phone && b.phone.includes(phoneFilter)));
+      const container = document.getElementById('bookings-list');
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="empty-text">目前尚無預約紀錄。</p>';
+        return;
+      }
+
+      container.innerHTML = list.slice(0, 30).map(b => {
+        const badgeCls = b.status === 'done'
+          ? 'badge-done'
+          : (b.status === 'cancelled' ? 'badge-cancelled' : 'badge-warm');
+        const canModify = b.status === 'booked';
+
+        return `
+          <div class="record-item">
+            <div class="record-header">
+              <strong>${b.name}（${b.date}・${b.session}）</strong>
+              <span class="badge ${badgeCls}">${getStatusLabel(b.status)}</span>
+            </div>
+            <div class="nhi-meta">
+              電話：${b.phone}${b.queueNumber ? ` ／ 號碼：<strong>${b.queueNumber} 號</strong>` : ''}${b.note ? ` ／ 症狀：${b.note}` : ''}
+            </div>
+            ${canModify ? `
+              <div class="record-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="editBooking('${b.id}')">修改時段</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" onclick="cancelBooking('${b.id}')">取消預約</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
     renderCards();
+    renderPatientPool();
+    applyActiveCardToBookingForm();
+    refreshBookingSessionOptions();
+    renderFollowUpReminders();
+    renderBookings();
   </script>
 </body>
 </html>
