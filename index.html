@@ -5,6 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>森嶼耳鼻喉科診所</title>
   <link rel="stylesheet" href="css/style.css?v=5">
+  <style>
+    .prologue-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+
+    .prologue-story {
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .prologue-tip {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .prologue-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .prologue-status {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <nav class="navbar">
@@ -22,6 +58,21 @@
   </nav>
 
   <main class="container">
+    <section class="prologue-card">
+      <h2 class="section-title" style="margin-top:0;">序章：推開森嶼的門</h2>
+      <p class="prologue-story">
+        森嶼耳鼻喉科診所的燈已經亮起，櫃檯前擺著整齊的掛號單，診間裡也等著第一聲問候。從今天起，這間小診所交到你手上了——你可以沉穩地當一位統籌大局的院長，也能在人手吃緊時親自披上白袍、坐進櫃檯或藥局支援，陪著大家走過每一季的春夏秋冬。
+      </p>
+      <p class="prologue-tip">
+        小提示：請填寫你想使用的院長稱呼或暱稱（例如「醬醬院長」）。儲存後，你會成為診所的經營者與全能支援職員，在排班表上可支援櫃台、護理師、藥劑師或醫師任一崗位。
+      </p>
+      <div class="prologue-bar">
+        <input type="text" id="director-nickname-input" class="form-control" style="max-width:260px;" placeholder="請輸入你的院長暱稱">
+        <button type="button" class="btn btn-primary" onclick="saveDirectorNickname()">開始經營（儲存暱稱）</button>
+      </div>
+      <div id="director-status" class="prologue-status"></div>
+    </section>
+
     <h1 class="page-title">請選擇頁面</h1>
 
     <div class="role-grid">
@@ -53,12 +104,12 @@
 
       <a href="salary.html" class="role-card">
         <h2>薪資與資金</h2>
-        <p>管理診所起始資金與重開重置，核算月薪／時薪並執行發薪歸檔。</p>
+        <p>選擇 30 萬／50 萬／100 萬開局難度與重開重置，核算薪資並發薪。</p>
       </a>
 
       <a href="hiring.html" class="role-card">
         <h2>招募與排班</h2>
-        <p>刊登職缺、安排面試與依分數排序錄取，管理假單與整月班表。</p>
+        <p>刊登職缺、安排面試與依分數排序錄取，管理假單與班表。</p>
       </a>
     </div>
 
@@ -73,5 +124,35 @@
       </a>
     </div>
   </main>
+
+  <script src="js/db.js?v=8"></script>
+  <script>
+    function renderDirectorStatus() {
+      const dir = DB.getDirector();
+      const input = document.getElementById('director-nickname-input');
+      const statusEl = document.getElementById('director-status');
+      const name = (dir.nickname || '').trim();
+
+      if (name) {
+        input.value = name;
+        statusEl.textContent = `歡迎回來，${name}！你已設定為森嶼經營者，可於「招募與排班」全能支援各崗位。`;
+      } else {
+        statusEl.textContent = '尚未填寫暱稱（目前預設為「院長本人」全能支援）。';
+      }
+    }
+
+    function saveDirectorNickname() {
+      const val = document.getElementById('director-nickname-input').value.trim();
+      if (!val) {
+        alert('請先輸入你的院長暱稱。');
+        return;
+      }
+      DB.updateDirector({ nickname: val });
+      renderDirectorStatus();
+      alert(`已設定院長暱稱為「${val}」，歡迎開始經營森嶼耳鼻喉科診所！`);
+    }
+
+    renderDirectorStatus();
+  </script>
 </body>
 </html>
