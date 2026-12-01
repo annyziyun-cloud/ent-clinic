@@ -14,27 +14,90 @@ function switchTab(tabId, clickedBtn) {
 
 // 資料庫核心 (使用 localStorage 儲存)
 const DB_KEY = 'ent_clinic_db_v1';
+const DEFAULT_CAPITAL = 300000;
+const DEFAULT_NHI_POINTS = 500;
 
 const DB = {
+  createEmptyData() {
+    return {
+      cards: [],
+      bookings: [],
+      patients: [],
+      finance: {
+        initialCapital: DEFAULT_CAPITAL,
+        cashBalance: DEFAULT_CAPITAL,
+        nhiPointsPerVisit: DEFAULT_NHI_POINTS,
+        payrollHistory: []
+      },
+      hiring: {
+        jobs: [],
+        applicants: [],
+        staff: [],
+        leaves: [],
+        schedules: {} // 格式: { '2026-12': { confirmed: false, confirmedAt: null, days: { '2026-12-01': { 早診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] } } } } }
+      }
+    };
+  },
+
   load() {
     const raw = localStorage.getItem(DB_KEY);
-    if (!raw) {
-      return { cards: [], bookings: [], patients: [] };
-    }
+    const empty = this.createEmptyData();
+    if (!raw) return empty;
+
     try {
       const data = JSON.parse(raw);
       return {
         cards: Array.isArray(data.cards) ? data.cards : [],
         bookings: Array.isArray(data.bookings) ? data.bookings : [],
-        patients: Array.isArray(data.patients) ? data.patients : []
+        patients: Array.isArray(data.patients) ? data.patients : [],
+        finance: {
+          initialCapital: typeof (data.finance && data.finance.initialCapital) === 'number'
+            ? data.finance.initialCapital : DEFAULT_CAPITAL,
+          cashBalance: typeof (data.finance && data.finance.cashBalance) === 'number'
+            ? data.finance.cashBalance : DEFAULT_CAPITAL,
+          nhiPointsPerVisit: typeof (data.finance && data.finance.nhiPointsPerVisit) === 'number'
+            ? data.finance.nhiPointsPerVisit : DEFAULT_NHI_POINTS,
+          payrollHistory: Array.isArray(data.finance && data.finance.payrollHistory)
+            ? data.finance.payrollHistory : []
+        },
+        hiring: {
+          jobs: Array.isArray(data.hiring && data.hiring.jobs) ? data.hiring.jobs : [],
+          applicants: Array.isArray(data.hiring && data.hiring.applicants) ? data.hiring.applicants : [],
+          staff: Array.isArray(data.hiring && data.hiring.staff) ? data.hiring.staff : [],
+          leaves: Array.isArray(data.hiring && data.hiring.leaves) ? data.hiring.leaves : [],
+          schedules: (data.hiring && typeof data.hiring.schedules === 'object' && data.hiring.schedules !== null)
+            ? data.hiring.schedules : {}
+        }
       };
     } catch {
-      return { cards: [], bookings: [], patients: [] };
+      return empty;
     }
   },
 
   save(data) {
     localStorage.setItem(DB_KEY, JSON.stringify(data));
+  },
+
+  // 重置診所（清空看診紀錄、雇用人員、應徵、假單、排班與發薪，並還原起始資金）
+  resetClinic(newInitialCapital) {
+    const cap = Number(newInitialCapital) > 0 ? Number(newInitialCapital) : DEFAULT_CAPITAL;
+    const fresh = this.createEmptyData();
+    fresh.finance.initialCapital = cap;
+    fresh.finance.cashBalance = cap;
+    this.save(fresh);
+    return fresh;
+  },
+
+  // --- 營運財務 ---
+  getFinance() {
+    return this.load().finance;
+  },
+
+  updateFinance(updates) {
+    const data = this.load();
+    data.finance = { ...data.finance, ...updates };
+    this.save(data);
+    return data.finance;
   },
 
   // --- 數位健保卡 ---
@@ -63,7 +126,7 @@ const DB = {
     this.save(data);
   },
 
-  // --- 病患初診檔案 (櫃檯建檔 / 醫師端讀取) ---
+  // --- 病患初診檔案 ---
   getPatients() {
     return this.load().patients;
   },
@@ -124,13 +187,13 @@ const DB = {
       date: bookingData.date,
       session: bookingData.session,
       note: bookingData.note ? bookingData.note.trim() : '',
-      status: 'booked', // booked | waiting | consulting | pharmacy | done | cancelled
-      visitType: null,  // 初診 | 複診
+      status: 'booked',
+      visitType: null,
       cardNumber: '',
       queueNumber: null,
-      diagnosis: null,  // 醫師端填寫
-      prescription: [], // 醫師端開立
-      payment: null,    // 櫃檯端結帳紀錄
+      diagnosis: null,
+      prescription: [],
+      payment: null,
       createdAt: new Date().toISOString()
     };
     data.bookings.unshift(newBooking);
@@ -149,14 +212,12 @@ const DB = {
     return null;
   },
 
-  // 永久刪除掛號／看診紀錄
   deleteBooking(bookingId) {
     const data = this.load();
     data.bookings = data.bookings.filter(b => b.id !== bookingId);
     this.save(data);
   },
 
-  // 依「日期＋時段」自動計算下一個看診號碼
   assignQueueNumber(date, session) {
     const bookings = this.getBookings().filter(
       b => b.date === date && b.session === session && b.queueNumber !== null
@@ -167,7 +228,6 @@ const DB = {
   }
 };
 
-// 自動生成 12 碼模擬健保卡流水號
 function generateSerialNumber() {
   let digits = '';
   for (let i = 0; i < 12; i++) {
@@ -176,7 +236,6 @@ function generateSerialNumber() {
   return digits.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
 }
 
-// 狀態中文轉換對照
 function getStatusLabel(status) {
   const map = {
     booked: '已預約',
@@ -189,7 +248,6 @@ function getStatusLabel(status) {
   return map[status] || status;
 }
 
-// 計算年齡輔助函式
 function calculateAge(dob) {
   if (!dob) return '未知';
   const birth = new Date(dob);
@@ -202,9 +260,7 @@ function calculateAge(dob) {
   return age >= 0 ? `${age} 歲` : '未知';
 }
 
-// 耳鼻喉科藥品資料庫（含分類、針對症狀與新手醫師小提示）
 const MEDICINES = [
-  // 1. 退燒止痛消炎
   {
     id: 'm1', category: '退燒止痛消炎', name: '退燒止痛錠（Acetaminophen）',
     purpose: '發燒、頭痛、輕微喉嚨痛',
@@ -223,8 +279,6 @@ const MEDICINES = [
     hint: '溫和幫助喉嚨黏膜消腫，常用於感冒喉嚨發炎或講話燒聲。',
     defaultTiming: '三餐飯後', note: '幫助黏膜消腫，對蛋類過敏者請留意。', selfPayPrice: 0
   },
-
-  // 2. 鼻水與鼻過敏
   {
     id: 'm4', category: '鼻水與鼻過敏', name: '抗組織胺－速效型（Chlorpheniramine）',
     purpose: '嚴重流鼻水、狂打噴嚏',
@@ -255,8 +309,6 @@ const MEDICINES = [
     hint: '非類固醇的過敏保養藥，常在睡前搭配抗組織胺一起控制過敏。',
     defaultTiming: '睡前一次', note: '非類固醇過敏調理藥，建議睡前固定服用。', selfPayPrice: 0
   },
-
-  // 3. 咳嗽與化痰
   {
     id: 'm9', category: '咳嗽與化痰', name: '止咳錠（Dextromethorphan）',
     purpose: '乾咳、喉嚨癢咳、夜咳',
@@ -275,8 +327,6 @@ const MEDICINES = [
     hint: '台灣診所經典黑藥水，同時具備止咳與化痰效果。',
     defaultTiming: '三餐飯後', note: '服用前請先搖勻，每次依刻度倒取。', selfPayPrice: 0
   },
-
-  // 4. 耳朵發炎專用
   {
     id: 'm12', category: '耳朵發炎專用', name: '抗生素耳滴劑（Ofloxacin）',
     purpose: '外耳道發炎、耳道流膿、中耳炎',
@@ -289,8 +339,6 @@ const MEDICINES = [
     hint: '耳朵癢到受不了或掏耳朵發炎時使用。',
     defaultTiming: '早晚各一次', note: '治療期間請避免掏耳朵與耳道進水。', selfPayPrice: 0
   },
-
-  // 5. 腸胃型感冒
   {
     id: 'm14', category: '腸胃型感冒', name: '止吐胃腸藥（Domperidone）',
     purpose: '噁心想吐、胃脹氣、消化不良',
@@ -309,8 +357,6 @@ const MEDICINES = [
     hint: '針對「一陣一陣的肚子絞痛」，一般止痛藥對肚子痛沒效，要開這顆。',
     defaultTiming: '三餐飯後', note: '緩解腹部絞痛，服藥後可能會有輕微口乾。', selfPayPrice: 0
   },
-
-  // 6. 抗生素與胃藥
   {
     id: 'm17', category: '抗生素與胃藥', name: '抗生素（Amoxicillin）',
     purpose: '急性扁桃腺炎、中耳炎、細菌性鼻竇炎',
@@ -323,8 +369,6 @@ const MEDICINES = [
     hint: '當處方裡有開「消炎止痛錠」或病患容易胃痛時，順手加開一顆保護胃。',
     defaultTiming: '三餐飯後', note: '保護胃部黏膜，減少消炎藥對胃的刺激。', selfPayPrice: 0
   },
-
-  // 7. 自費項目
   {
     id: 's1', category: '自費項目', name: '舒緩消炎喉嚨噴劑（自費）',
     purpose: '嚴重喉嚨痛、口腔破皮、局部殺菌',
