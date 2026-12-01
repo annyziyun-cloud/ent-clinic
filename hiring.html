@@ -275,9 +275,9 @@
 
     <!-- 分頁 3：人員管理、假單與整月排班 -->
     <section id="tab-staff" class="tab-panel">
-      <h2 class="section-title">已通過面試職員與狀態指標</h2>
+      <h2 class="section-title">經營者（全能支援）與已錄取職員</h2>
       <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
-        排班規則提示：每個時段至少需安排 1 位櫃台、1 位護理師、1 位藥劑師、1 位醫師（可多排不可少排）。月薪制單日建議不超過 8 小時、每月約 20～22 天；連上超過 5 天或晚診過多會提高疲勞度，避開特殊狀況則維持心情值。
+        經營者（院長）可勝任櫃台、護理師、藥劑師、醫師任一位置，但同一個時段只能擔任其中一個崗位。每個時段建議至少排 1 位櫃台、1 位護理師、1 位藥劑師、1 位醫師；連上超過 5 天或晚診過多會提高疲勞度，避開特殊狀況則維持心情值。
       </p>
       <div id="staff-list" class="record-list"></div>
 
@@ -287,7 +287,7 @@
       <form id="form-leave" class="sub-card">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="leave-staff">選擇職員</label>
+            <label class="form-label" for="leave-staff">選擇人員</label>
             <select id="leave-staff" class="form-control" required></select>
           </div>
           <div class="form-group">
@@ -340,23 +340,23 @@
     </section>
   </main>
 
-  <script src="js/db.js?v=7"></script>
+  <script src="js/db.js?v=8"></script>
   <script>
     const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
     const SESSION_HOURS = { '早診': 3, '午診': 3, '晚診': 2.5 };
+    const DIRECTOR_ID = 'director_owner';
 
-    // 各職務預設基本需求與班別說明
     const ROLE_TEMPLATES = {
       '櫃台': {
         payType: '月薪',
-        payAmount: 38000,
-        desc: '負責掛號報到、初診建檔、健保卡核對與收費找零；班別涵蓋早診（09:00-12:00）、午診（14:30-17:30）、晚診（18:30-21:00），需親切細心、團隊溝通順暢者。'
+        payAmount: 36000,
+        desc: '負責掛號報到、初診建檔、健保卡核對與收費找零；班別涵蓋早診（09:00-12:00）、午診（14:30-17:30）、晚診（18:30-21:00），需親切細心、溝通順暢。'
       },
       '護理師': {
         payType: '月薪',
         payAmount: 44000,
-        desc: '負責跟診協助、吸鼻涕／蒸氣治療／耳部處置與過敏用藥提醒；具護理師執照，需配合早／午／晚診排班，需親切細心、團隊溝通順暢者。'
+        desc: '負責跟診協助、吸鼻涕／蒸氣治療／耳部處置與過敏用藥提醒；具護理師執照佳，需配合早／午／晚診排班，對幼童與長輩有耐心。'
       },
       '藥劑師': {
         payType: '月薪',
@@ -364,8 +364,8 @@
         desc: '負責處方箋核對、藥品調劑、用藥叮嚀與藥品盤點；具藥師執照，可依班表安排早／午／晚診時段，做事細心謹慎。'
       },
       '醫師': {
-        payType: '時薪',
-        payAmount: 2000,
+        payType: '月薪',
+        payAmount: 140000,
         desc: '負責耳鼻喉科門診診療、耳溫與快篩判讀、診斷證明書與回診提醒開立及處方箋決策；具醫師執照，可配合早／午／晚診排班。'
       }
     };
@@ -404,6 +404,26 @@
     document.getElementById('leave-date').value = todayIso;
     document.getElementById('roster-month').value = currentMonth;
     applyRoleTemplate(false);
+
+    function getDirectorMember() {
+      const dir = DB.getDirector();
+      const labelName = (dir.nickname || '').trim() || '院長本人';
+      return {
+        id: DIRECTOR_ID,
+        name: `${labelName}（院長）`,
+        role: '全能支援',
+        isDirector: true,
+        phone: '經營者',
+        payType: dir.payType || '月薪',
+        basePay: Number(dir.basePay) || 0,
+        avail: '全時段皆可支援（同段限 1 崗位）'
+      };
+    }
+
+    function getAllRosterMembers() {
+      const staff = DB.load().hiring.staff || [];
+      return [getDirectorMember(), ...staff];
+    }
 
     // ================= 1. 職缺刊登 =================
     document.getElementById('form-job').addEventListener('submit', function(e) {
@@ -762,7 +782,15 @@
       });
     }
 
-    function computeStaffMetrics(staffMember, monthStr, scheduleObj, leaves) {
+    function getAssignedRoleInSlot(slotData, staffId) {
+      for (const r of ROLES) {
+        const list = Array.isArray(slotData[r]) ? slotData[r] : [];
+        if (list.includes(staffId)) return r;
+      }
+      return null;
+    }
+
+    function computeStaffMetrics(member, monthStr, scheduleObj, leaves) {
       const dates = getMonthDates(monthStr);
       let workDays = 0;
       let eveningCount = 0;
@@ -778,14 +806,21 @@
 
         SESSIONS.forEach(sess => {
           const slot = daySlots[sess] || {};
-          const assigned = Array.isArray(slot[staffMember.role]) ? slot[staffMember.role] : [];
-          if (assigned.includes(staffMember.id)) {
+          const rolesToCheck = member.isDirector ? ROLES : [member.role];
+          let assignedThisSession = false;
+
+          rolesToCheck.forEach(r => {
+            const assigned = Array.isArray(slot[r]) ? slot[r] : [];
+            if (assigned.includes(member.id)) assignedThisSession = true;
+          });
+
+          if (assignedThisSession) {
             workedToday = true;
             dayHours += SESSION_HOURS[sess] || 3;
             if (sess === '晚診') eveningCount += 1;
 
             const hasSpecial = leaves.some(
-              lv => lv.staffId === staffMember.id &&
+              lv => lv.staffId === member.id &&
                     lv.type === '特殊狀況' &&
                     lv.date === d &&
                     (lv.session === '全天' || lv.session === sess)
@@ -819,25 +854,18 @@
     }
 
     function renderStaffOptions() {
-      const staff = DB.load().hiring.staff;
+      const members = getAllRosterMembers();
       const sel = document.getElementById('leave-staff');
-      if (staff.length === 0) {
-        sel.innerHTML = '<option value="">尚無已錄取職員</option>';
-        return;
-      }
-      sel.innerHTML = staff.map(s => `<option value="${s.id}">${s.name}（${s.role}）</option>`).join('');
+      sel.innerHTML = members.map(m => `<option value="${m.id}">${m.name}（${m.role}）</option>`).join('');
     }
 
     document.getElementById('form-leave').addEventListener('submit', function(e) {
       e.preventDefault();
       const staffId = document.getElementById('leave-staff').value;
-      if (!staffId) {
-        alert('請先於應徵名單錄取職員後再登錄假單。');
-        return;
-      }
+      const members = getAllRosterMembers();
+      const member = members.find(m => m.id === staffId);
 
       const data = DB.load();
-      const member = data.hiring.staff.find(s => s.id === staffId);
       data.hiring.leaves.unshift({
         id: 'lv_' + Date.now(),
         staffId,
@@ -893,7 +921,7 @@
       }
 
       if (isStaffOnLeave(data.hiring.leaves, staffId, dateStr, session)) {
-        alert('該職員於此時段已有請假或特殊狀況紀錄，無法排班！');
+        alert('該人員於此時段已有請假或特殊狀況紀錄，無法排班！');
         renderRoster();
         return;
       }
@@ -908,13 +936,21 @@
         };
       }
 
-      const arr = targetSched.days[dateStr][session][role] || [];
+      const slotObj = targetSched.days[dateStr][session];
+      if (checked && staffId === DIRECTOR_ID) {
+        // 經營者同一時段只能擔任一個崗位，先清掉同段其他崗位的自己
+        ROLES.forEach(r => {
+          slotObj[r] = (slotObj[r] || []).filter(id => id !== DIRECTOR_ID);
+        });
+      }
+
+      const arr = slotObj[role] || [];
       if (checked) {
         if (!arr.includes(staffId)) arr.push(staffId);
       } else {
-        targetSched.days[dateStr][session][role] = arr.filter(id => id !== staffId);
+        slotObj[role] = arr.filter(id => id !== staffId);
       }
-      targetSched.days[dateStr][session][role] = arr;
+      slotObj[role] = arr;
 
       DB.save(freshData);
       renderStaffCards();
@@ -970,36 +1006,36 @@
     function renderStaffCards() {
       const monthStr = document.getElementById('roster-month').value || currentMonth;
       const data = DB.load();
-      const staff = data.hiring.staff;
+      const members = getAllRosterMembers();
       const sched = ensureMonthSchedule(monthStr);
       const el = document.getElementById('staff-list');
 
-      if (staff.length === 0) {
-        el.innerHTML = '<p class="empty-text">目前尚無已錄取職員，請先至「2. 應徵名單與面試排序」確認錄取。</p>';
-        return;
-      }
+      el.innerHTML = members.map(m => {
+        const stats = computeStaffMetrics(m, monthStr, sched, data.hiring.leaves);
+        const lawNote = m.isDirector
+          ? `經營者全能支援：可勝任櫃台／護理師／藥劑師／醫師（同段限 1 崗位） ／ 當月排班 ${stats.workDays} 天（${stats.totalHours} 小時）`
+          : (m.payType === '月薪'
+              ? `月薪制參考：單日工時 ${stats.totalHours > 0 ? (stats.totalHours / Math.max(1, stats.workDays)).toFixed(1) : 0}h（上限 8h）／ 當月排班 ${stats.workDays} 天（建議 20～22 天）`
+              : `時薪制累計：當月排班 ${stats.workDays} 天 ／ 預估工時 ${stats.totalHours} 小時`);
 
-      el.innerHTML = staff.map(s => {
-        const m = computeStaffMetrics(s, monthStr, sched, data.hiring.leaves);
-        const lawNote = s.payType === '月薪'
-          ? `月薪制參考：單日工時 ${m.totalHours > 0 ? (m.totalHours / Math.max(1, m.workDays)).toFixed(1) : 0}h（上限 8h）／ 當月排班 ${m.workDays} 天（建議 20～22 天）`
-          : `時薪制累計：當月排班 ${m.workDays} 天 ／ 預估工時 ${m.totalHours} 小時`;
+        const payBadge = m.isDirector
+          ? `${m.payType} NT$ ${Number(m.basePay).toLocaleString()}（可於薪資頁調整）`
+          : `${m.payType} NT$ ${Number(m.basePay).toLocaleString()}`;
 
         return `
           <div class="record-item">
             <div class="record-header">
-              <strong>${s.name}（${s.role}）</strong>
-              <span class="badge">${s.payType} NT$ ${Number(s.basePay).toLocaleString()}</span>
+              <strong>${m.name}（${m.role}）</strong>
+              <span class="badge ${m.isDirector ? 'badge-done' : ''}">${payBadge}</span>
             </div>
             <div class="hr-meta">
-              電話：${s.phone || '未填'} ／ 可配合時段：${s.avail || '早午晚皆可'}
-              <br>${lawNote}
+              ${lawNote}
             </div>
             <div class="metrics-row">
-              <span class="metric-pill">疲勞度：<strong>${m.fatigue}</strong> / 100</span>
-              <span class="metric-pill">心情值：<strong>${m.mood}</strong> / 100</span>
-              <span class="metric-pill">最長連上：<strong>${m.maxConsecutive}</strong> 天</span>
-              <span class="metric-pill">晚診班數：<strong>${m.eveningCount}</strong> 班</span>
+              <span class="metric-pill">疲勞度：<strong>${stats.fatigue}</strong> / 100</span>
+              <span class="metric-pill">心情值：<strong>${stats.mood}</strong> / 100</span>
+              <span class="metric-pill">最長連上：<strong>${stats.maxConsecutive}</strong> 天</span>
+              <span class="metric-pill">晚診班數：<strong>${stats.eveningCount}</strong> 班</span>
             </div>
           </div>
         `;
@@ -1009,7 +1045,8 @@
     function renderRoster() {
       const monthStr = document.getElementById('roster-month').value || currentMonth;
       const data = DB.load();
-      const staff = data.hiring.staff;
+      const staff = data.hiring.staff || [];
+      const director = getDirectorMember();
       const sched = ensureMonthSchedule(monthStr);
       const dates = getMonthDates(monthStr);
 
@@ -1025,17 +1062,14 @@
       }
 
       const container = document.getElementById('roster-container');
-      if (staff.length === 0) {
-        container.innerHTML = '<p class="empty-text">請先錄取櫃台、護理師、藥劑師與醫師各至少 1 位，即可開始安排整月班表。</p>';
-        return;
-      }
-
       const rowsHtml = dates.map(d => {
         const wk = getWeekdayLabel(d);
         const daySlots = sched.days[d] || {};
 
         const sessionCells = SESSIONS.map(sess => {
           const slotData = daySlots[sess] || {};
+          const directorActiveRole = getAssignedRoleInSlot(slotData, DIRECTOR_ID);
+          const directorOnLeave = isStaffOnLeave(data.hiring.leaves, DIRECTOR_ID, d, sess);
 
           const roleBlocks = ROLES.map(role => {
             const roleStaff = staff.filter(s => s.role === role);
@@ -1046,21 +1080,33 @@
               ? `<span class="slot-ok">已排 ${count} 人</span>`
               : `<span class="slot-warn">缺人(需≥1)</span>`;
 
-            const checks = roleStaff.length > 0
-              ? roleStaff.map(st => {
-                  const isChecked = assignedIds.includes(st.id);
-                  const onLeave = isStaffOnLeave(data.hiring.leaves, st.id, d, sess);
-                  const disabledAttr = (onLeave || sched.confirmed) ? 'disabled' : '';
-                  const cls = onLeave ? 'staff-mini-check disabled' : 'staff-mini-check';
-                  return `
-                    <label class="${cls}" title="${onLeave ? '已請假／特殊狀況不可排班' : st.name}">
-                      <input type="checkbox" ${isChecked ? 'checked' : ''} ${disabledAttr}
-                        onchange="toggleRosterAssignment('${d}', '${sess}', '${role}', '${st.id}', this.checked)">
-                      <span>${st.name}${onLeave ? '(假)' : ''}</span>
-                    </label>
-                  `;
-                }).join('')
-              : `<span style="color:var(--muted); font-size:0.76rem;">無此職位人員</span>`;
+            // 經營者全能支援項目
+            const dirChecked = assignedIds.includes(DIRECTOR_ID);
+            const dirBlockedByOtherRole = !dirChecked && directorActiveRole !== null && directorActiveRole !== role;
+            const dirDisabled = directorOnLeave || sched.confirmed || dirBlockedByOtherRole;
+            const dirCls = (directorOnLeave || dirBlockedByOtherRole) ? 'staff-mini-check disabled' : 'staff-mini-check';
+
+            const dirItemHtml = `
+              <label class="${dirCls}" title="${directorOnLeave ? '已請假' : (dirBlockedByOtherRole ? `本時段已排${directorActiveRole}` : director.name)}">
+                <input type="checkbox" ${dirChecked ? 'checked' : ''} ${dirDisabled ? 'disabled' : ''}
+                  onchange="toggleRosterAssignment('${d}', '${sess}', '${role}', '${DIRECTOR_ID}', this.checked)">
+                <span>${director.name}${directorOnLeave ? '(假)' : (dirBlockedByOtherRole ? `(已排${directorActiveRole})` : '')}</span>
+              </label>
+            `;
+
+            const staffItemsHtml = roleStaff.map(st => {
+              const isChecked = assignedIds.includes(st.id);
+              const onLeave = isStaffOnLeave(data.hiring.leaves, st.id, d, sess);
+              const disabledAttr = (onLeave || sched.confirmed) ? 'disabled' : '';
+              const cls = onLeave ? 'staff-mini-check disabled' : 'staff-mini-check';
+              return `
+                <label class="${cls}" title="${onLeave ? '已請假／特殊狀況不可排班' : st.name}">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} ${disabledAttr}
+                    onchange="toggleRosterAssignment('${d}', '${sess}', '${role}', '${st.id}', this.checked)">
+                  <span>${st.name}${onLeave ? '(假)' : ''}</span>
+                </label>
+              `;
+            }).join('');
 
             return `
               <div class="role-slot-box">
@@ -1068,7 +1114,10 @@
                   <span>${role}</span>
                   ${statusSpan}
                 </div>
-                <div class="staff-check-list">${checks}</div>
+                <div class="staff-check-list">
+                  ${dirItemHtml}
+                  ${staffItemsHtml}
+                </div>
               </div>
             `;
           }).join('');
