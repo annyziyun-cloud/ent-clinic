@@ -6,91 +6,72 @@
   <title>薪資與資金管理 - 森嶼耳鼻喉科診所</title>
   <link rel="stylesheet" href="css/style.css?v=5">
   <style>
+    .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .block-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .block-sub {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .collapsible-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
     }
 
     .stat-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 18px 20px;
+      padding: 16px 18px;
     }
 
     .stat-label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .stat-value {
-      font-size: 1.5rem;
+      font-size: 1.42rem;
       font-weight: 700;
       color: var(--text);
     }
 
     .stat-sub {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 6px;
-    }
-
-    .reward-checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 12px;
-      padding: 12px 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.84rem;
-    }
-
-    .reward-check-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-
-    .reward-check-item.disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .payroll-row {
-      display: grid;
-      grid-template-columns: 1.4fr 1.4fr 1.2fr 1.2fr;
-      gap: 12px;
-      align-items: center;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border);
-    }
-
-    @media (max-width: 768px) {
-      .payroll-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .reset-box {
-      background: var(--danger-soft);
-      border: 1px solid var(--danger);
-      border-radius: 8px;
-      padding: 18px 20px;
-      margin-top: 16px;
-    }
-
-    .diff-btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
+      margin-top: 4px;
     }
 
     .state-badges {
@@ -114,6 +95,73 @@
       color: var(--danger);
       font-weight: 600;
     }
+
+    .reward-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.83rem;
+    }
+
+    .reward-check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .reward-check-item.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .payroll-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1.3fr 1.2fr 1.2fr;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 768px) {
+      .payroll-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .reset-box {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+
+    .diff-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .payout-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -134,98 +182,127 @@
   <main class="container">
     <h1 class="page-title">診所資金、薪資核算與重開重置</h1>
 
-    <!-- 1. 診所資金總覽與開局難度 -->
-    <h2 class="section-title">診所資金與福利單價設定</h2>
-    <div id="capital-stats" class="stats-grid"></div>
-
-    <div class="sub-card">
-      <div class="form-grid" style="align-items:end; margin-bottom:0;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="initial-capital-input">診所起始金額（NT$）</label>
-          <input type="number" id="initial-capital-input" class="form-control" min="0" step="1000" value="300000">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="coupon-cost-input">特殊優惠券（餐食、美容）單份金額（NT$）</label>
-          <input type="number" id="coupon-cost-input" class="form-control" min="0" step="100" value="5000">
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline" onclick="updateFinanceSettings()">儲存資金與優惠券設定</button>
-          <button type="button" class="btn btn-primary" onclick="syncClinicCashFromRecords()">重新同步現有資金</button>
-        </div>
-      </div>
-
-      <div class="reset-box">
-        <div style="font-weight:700; color:var(--danger); margin-bottom:6px;">選擇開局難度並一鍵重置（重新遊玩）</div>
-        <div style="font-size:0.88rem; color:var(--text); line-height:1.7;">
-          選擇下方難度後會立即清空先前所有的<strong>看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班、辭職信與發薪紀錄</strong>，並將資金重設為對應起始金額：
-          <br>・<strong>困難模式（NT$ 300,000）</strong>：每週約 270 人，每月休息至少 18 個時段，建議院長親自支援各崗位節省人事支出。
-          <br>・<strong>普通模式（NT$ 500,000）</strong>：每週約 150 人，每月休息至少 10 個時段，適合穩健招募班底與排班營運。
-          <br>・<strong>簡單模式（NT$ 1,000,000）</strong>：每週約 80 人，每月休息至少 6 個時段，資金充裕可從容挑選人選與安排班表。
-        </div>
-        <div class="diff-btn-group">
-          <button type="button" class="btn btn-danger-outline btn-sm" onclick="resetWithDifficulty('hard', 300000)">困難重置（NT$ 300,000）</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="resetWithDifficulty('normal', 500000)">普通重置（NT$ 500,000）</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="resetWithDifficulty('easy', 1000000)">簡單重置（NT$ 1,000,000）</button>
-        </div>
-      </div>
-    </div>
-
-    <hr class="divider">
-
-    <!-- 2. 經營者（院長）薪資設定 -->
-    <h2 class="section-title">經營者（院長）薪資設定</h2>
-    <div class="sub-card">
-      <div class="form-grid" style="align-items:end; margin-bottom:0;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="dir-pay-type">院長薪資制度</label>
-          <select id="dir-pay-type" class="form-control">
-            <option value="月薪">月薪制</option>
-            <option value="時薪">時薪制</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label" for="dir-base-pay">院長薪資金額（NT$，可設 0 不支薪）</label>
-          <input type="number" id="dir-base-pay" class="form-control" min="0" step="100" value="0">
-        </div>
+    <!-- 區塊 1：診所資金總覽 -->
+    <div class="block-card">
+      <div class="block-header">
         <div>
-          <button type="button" class="btn btn-outline" onclick="saveDirectorPaySettings()">儲存院長薪資設定</button>
+          <h2 class="block-title">診所資金總覽</h2>
+          <p class="block-sub">即時顯示起始資金、累計營收、已發薪資與可用金庫餘額。</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="syncClinicCashFromRecords()">重新同步現有資金</button>
+      </div>
+      <div id="capital-stats" class="stats-grid"></div>
+    </div>
+
+    <!-- 區塊 2：資金調整與開局難度重置（可展開／收合） -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">起始資金調整與難度重置（30 萬／50 萬／100 萬）</h2>
+          <p class="block-sub">需要調整起始金額、優惠券單價或重開新局時再展開操作。</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('finance-reset-body', this)">展開資金與難度重置</button>
+      </div>
+
+      <div id="finance-reset-body" class="collapsible-body" style="display:none;">
+        <div class="form-grid" style="align-items:end; margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="initial-capital-input">診所起始金額（NT$）</label>
+            <input type="number" id="initial-capital-input" class="form-control" min="0" step="1000" value="300000">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="coupon-cost-input">特殊優惠券（餐食、美容）單份金額（NT$）</label>
+            <input type="number" id="coupon-cost-input" class="form-control" min="0" step="100" value="5000">
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="updateFinanceSettings()">儲存資金與優惠券設定</button>
+          </div>
+        </div>
+
+        <div class="reset-box">
+          <div style="font-weight:700; color:var(--danger); margin-bottom:6px;">一鍵切換開局難度並重置資料</div>
+          <div style="font-size:0.86rem; line-height:1.7;">
+            重置會清空看診紀錄、初診檔案、招募職缺、應徵名單、雇用人員、假單、排班、辭職信與發薪紀錄：
+            <br>・<strong>困難模式（NT$ 300,000）</strong>：每週約 200～270 人，每月至少休息 18 個時段。
+            <br>・<strong>普通模式（NT$ 500,000）</strong>：每週約 100～150 人，每月至少休息 10 個時段。
+            <br>・<strong>簡單模式（NT$ 1,000,000）</strong>：每週約 50～80 人，每月至少休息 6 個時段。
+          </div>
+          <div class="diff-btn-group">
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="resetWithDifficulty('hard', 300000)">困難重置（NT$ 300,000）</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetWithDifficulty('normal', 500000)">普通重置（NT$ 500,000）</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="resetWithDifficulty('easy', 1000000)">簡單重置（NT$ 1,000,000）</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <hr class="divider">
-
-    <!-- 3. 每月 5 號薪資計算、獎勵與發薪 -->
-    <h2 class="section-title">薪資計算、每月獎勵與發放（每月 5 號發薪制度）</h2>
-    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-      每樣獎勵每月每人限領 1 份，可同時搭配，每月合計最高恢復 <strong>+30% 心情值</strong>、<strong>-35% 疲勞度</strong>。按下「發薪水」後會推進 1 個月（在職月數 +1，每滿 4 個月薪水期待值 ×1.1 倍，上限 1.7 倍），並更新延續至下個月的疲勞度與心情值；若心情值低於 30%，有 80% 機率觸發辭職信。
-    </p>
-    <div class="filter-bar">
-      <div class="form-group" style="margin-bottom:0;">
-        <label class="form-label" for="payroll-month">結算月份</label>
-        <input type="month" id="payroll-month" class="form-control" onchange="renderPayrollCalculator()">
+    <!-- 區塊 3：經營者（院長）薪資設定（可展開／收合） -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">經營者（院長）薪資設定</h2>
+          <p class="block-sub" id="director-pay-summary">目前院長薪資設定載入中…</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('director-pay-body', this)">展開院長薪資設定</button>
       </div>
-      <div id="payroll-month-badge"></div>
+
+      <div id="director-pay-body" class="collapsible-body" style="display:none;">
+        <div class="form-grid" style="align-items:end; margin-bottom:0;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="dir-pay-type">院長薪資制度</label>
+            <select id="dir-pay-type" class="form-control">
+              <option value="月薪">月薪制</option>
+              <option value="時薪">時薪制</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="dir-base-pay">院長薪資金額（NT$，可設 0 不支薪）</label>
+            <input type="number" id="dir-base-pay" class="form-control" min="0" step="100" value="0">
+          </div>
+          <div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveDirectorPaySettings()">儲存院長薪資</button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div id="payroll-staff-list" class="record-list"></div>
-
-    <div class="sub-card" style="margin-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-      <div>
-        <div style="font-size:0.88rem; color:var(--muted);">本期預計發放薪資與獎勵總額（每月 5 號發薪）</div>
-        <div id="payroll-grand-total" style="font-size:1.5rem; font-weight:700; color:var(--primary);">NT$ 0</div>
+    <!-- 區塊 4：每月 5 號薪資核算、獎勵與發薪 -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">每月 5 號薪資核算、獎勵與發薪</h2>
+          <p class="block-sub">每樣獎勵每月每人限 1 份，合計最高恢復 <strong>+30% 心情值</strong>、<strong>-35% 疲勞度</strong>。發薪會推進 1 個月並更新延續下月的疲勞度與心情值；心情低於 30% 有 80% 機率觸發辭職信。</p>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <input type="month" id="payroll-month" class="form-control" style="width:auto;" onchange="renderPayrollCalculator()">
+          <span id="payroll-month-badge"></span>
+        </div>
       </div>
-      <button type="button" id="btn-pay-salary" class="btn btn-primary" onclick="executePayroll()">發薪水（每月 5 號發薪歸檔）</button>
+
+      <div id="payroll-staff-list" class="record-list" style="margin-top:14px;"></div>
+
+      <div class="payout-bar">
+        <div>
+          <div style="font-size:0.85rem; color:var(--muted);">本期預計發放總額（每月 5 號發薪）</div>
+          <div id="payroll-grand-total" style="font-size:1.5rem; font-weight:700; color:var(--primary);">NT$ 0</div>
+        </div>
+        <button type="button" id="btn-pay-salary" class="btn btn-primary" onclick="executePayroll()">發薪水（推進 1 個月並歸檔）</button>
+      </div>
     </div>
 
-    <hr class="divider">
-
-    <!-- 4. 薪資發放歸檔紀錄 -->
-    <h2 class="section-title">薪資發放歷史歸檔</h2>
-    <div id="payroll-history-list" class="record-list"></div>
+    <!-- 區塊 5：薪資發放歷史歸檔（可展開明細） -->
+    <div class="block-card">
+      <div class="block-header">
+        <div>
+          <h2 class="block-title">薪資發放歷史歸檔</h2>
+          <p class="block-sub">點選各筆歸檔的「展開明細」可查看每位人員當月發薪與狀態結算。</p>
+        </div>
+      </div>
+      <div id="payroll-history-list" class="record-list" style="margin-top:12px;"></div>
+    </div>
   </main>
 
-  <script src="js/db.js?v=9"></script>
+  <script src="js/db.js?v=10"></script>
   <script>
     const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
@@ -237,6 +314,20 @@
     document.getElementById('payroll-month').value = currentMonthStr;
 
     const manualAdjustments = {};
+
+    function toggleBlock(bodyId, btn) {
+      const el = document.getElementById(bodyId);
+      if (!el) return;
+      const isHidden = el.style.display === 'none';
+      el.style.display = isHidden ? 'block' : 'none';
+      if (btn) {
+        if (btn.textContent.startsWith('展開')) {
+          btn.textContent = btn.textContent.replace('展開', '收合');
+        } else if (btn.textContent.startsWith('收合')) {
+          btn.textContent = btn.textContent.replace('收合', '展開');
+        }
+      }
+    }
 
     function getMonthDates(monthStr) {
       if (!monthStr) return [];
@@ -264,24 +355,37 @@
         basePay: Number(dir.basePay) || 0,
         tenureMonths: Number(dir.tenureMonths) || 0,
         initialExpectedPay: Number(dir.initialExpectedPay) || Number(dir.basePay) || 0,
-        fatigue: typeof dir.fatigue === 'number' ? dir.fatigue : 15,
-        mood: typeof dir.mood === 'number' ? dir.mood : 100,
+        fatigue: typeof dir.fatigue === 'number' ? dir.fatigue : INITIAL_FATIGUE,
+        mood: typeof dir.mood === 'number' ? dir.mood : INITIAL_MOOD,
         rewards: { ...createEmptyRewards(), ...(dir.rewards || {}) }
       };
       return [directorMember, ...(data.hiring.staff || [])];
+    }
+
+    // 計算當月已批准假單造成的扣薪（一般假別：月薪 ÷ 30／天；特休不扣薪）
+    function getApprovedLeaveDeduction(member, monthStr, basePayAmount) {
+      if (member.isDirector || member.payType === '時薪') return 0;
+      const leaves = DB.load().hiring.leaves || [];
+      const approvedNormalLeaveDays = leaves.filter(
+        lv => lv.status === '已批准' &&
+              lv.staffId === member.id &&
+              lv.type !== '特休' &&
+              (!lv.month || lv.month === monthStr)
+      ).length;
+
+      const dailyRate = (Number(member.basePay) || basePayAmount || 0) / 30;
+      return Math.round(dailyRate * approvedNormalLeaveDays);
     }
 
     function simulateMemberMonth(member, monthStr, scheduleObj, couponCost) {
       const dates = getMonthDates(monthStr);
       const daysMap = (scheduleObj && scheduleObj.days) || {};
 
-      let fatigue = typeof member.fatigue === 'number' ? member.fatigue : 15;
-      let mood = typeof member.mood === 'number' ? member.mood : 100;
+      let fatigue = typeof member.fatigue === 'number' ? member.fatigue : INITIAL_FATIGUE;
+      let mood = typeof member.mood === 'number' ? member.mood : INITIAL_MOOD;
 
       let workDays = 0;
       let totalHours = 0;
-      let eveningCount = 0;
-      let abnormalDays = 0;
       let streak = 0;
 
       dates.forEach(d => {
@@ -301,7 +405,6 @@
           if (workedSlot) {
             slotsToday += 1;
             dayHours += SESSION_HOURS[sess] || 3;
-            if (sess === '晚診') eveningCount += 1;
           }
         });
 
@@ -312,7 +415,6 @@
           streak += 1;
           const isOverStreak = streak > 5;
           const isOverSlots = slotsToday > 2;
-          if (isOverStreak || isOverSlots) abnormalDays += 1;
 
           let fatigueGain = 0;
           if (isOverStreak) {
@@ -337,14 +439,17 @@
         ? Math.round((Number(member.basePay) || 0) * totalHours)
         : (Number(member.basePay) || 0);
 
+      const leaveDeduction = getApprovedLeaveDeduction(member, monthStr, basePayAmount);
+      const netBaseAfterLeave = Math.max(0, basePayAmount - leaveDeduction);
+
       const expectedPay = getExpectedPayAmount(member);
-      const belowExpected = !member.isDirector && expectedPay > 0 && basePayAmount < expectedPay;
+      const belowExpected = !member.isDirector && expectedPay > 0 && netBaseAfterLeave < expectedPay;
       if (belowExpected) {
         mood = Math.max(0, mood - 10);
       }
 
       const r = { ...createEmptyRewards(), ...(member.rewards || {}) };
-      const perfBonusAmount = r.performanceBonus ? Math.round(basePayAmount * 0.05) : 0;
+      const perfBonusAmount = r.performanceBonus ? Math.round(netBaseAfterLeave * 0.05) : 0;
       const couponAmount = r.specialCoupon ? (Number(couponCost) || DEFAULT_COUPON_COST) : 0;
       const rewardCost = perfBonusAmount + couponAmount;
 
@@ -355,9 +460,9 @@
       return {
         workDays,
         totalHours,
-        eveningCount,
-        abnormalDays,
         basePayAmount,
+        leaveDeduction,
+        netBaseAfterLeave,
         expectedPay,
         belowExpected,
         perfBonusAmount,
@@ -370,7 +475,7 @@
     }
 
     function getTotalRevenueCash() {
-      return DB.getBookings()
+      const bookingCash = DB.getBookings()
         .filter(b => b.status === 'done')
         .reduce((sum, b) => {
           if (b.payment && typeof b.payment.total === 'number') return sum + b.payment.total;
@@ -379,6 +484,11 @@
           const hasCert = b.diagnosis && b.diagnosis.certificate && b.diagnosis.certificate.issued;
           return sum + 200 + 50 + selfPay + (hasCert ? 150 : 0);
         }, 0);
+
+      const simCash = Object.values(DB.load().monthSimulations || {})
+        .reduce((sum, m) => sum + (Number(m.simulatedCashRevenue) || 0), 0);
+
+      return bookingCash + simCash;
     }
 
     function getTotalPaidPayroll() {
@@ -390,6 +500,9 @@
       const dir = DB.getDirector();
       document.getElementById('dir-pay-type').value = dir.payType || '月薪';
       document.getElementById('dir-base-pay').value = Number(dir.basePay) || 0;
+      const labelName = (dir.nickname || '').trim() || '院長本人';
+      document.getElementById('director-pay-summary').textContent =
+        `${labelName}：${dir.payType || '月薪'}制 NT$ ${Number(dir.basePay || 0).toLocaleString()}`;
     }
 
     function saveDirectorPaySettings() {
@@ -398,6 +511,7 @@
       const dir = DB.getDirector();
       const initExp = dir.initialExpectedPay > 0 ? dir.initialExpectedPay : basePay;
       DB.updateDirector({ payType, basePay, initialExpectedPay: initExp });
+      renderDirectorPayForm();
       renderPayrollCalculator();
       alert('已更新經營者（院長）薪資設定。');
     }
@@ -423,7 +537,7 @@
         <div class="stat-card">
           <div class="stat-label">累計櫃檯實收現金</div>
           <div class="stat-value">NT$ ${revCash.toLocaleString()}</div>
-          <div class="stat-sub">已完成結案收入</div>
+          <div class="stat-sub">含結案與模擬營收</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">累計已發薪資支出</div>
@@ -442,8 +556,7 @@
       const capVal = Number(document.getElementById('initial-capital-input').value);
       const couponVal = Number(document.getElementById('coupon-cost-input').value);
       if (isNaN(capVal) || capVal < 0 || isNaN(couponVal) || couponVal < 0) {
-        alert('請輸入有效的金額。');
-        return;
+        return alert('請輸入有效的金額。');
       }
       const fin = DB.getFinance();
       const diffCap = capVal - Number(fin.initialCapital || 0);
@@ -454,7 +567,7 @@
       });
       renderCapitalStats();
       renderPayrollCalculator();
-      alert('已更新診所起始金額與特殊優惠券單價。');
+      alert('已儲存起始金額與特殊優惠券單價。');
     }
 
     function syncClinicCashFromRecords() {
@@ -462,12 +575,12 @@
       const syncedBalance = Number(fin.initialCapital || 0) + getTotalRevenueCash() - getTotalPaidPayroll();
       DB.updateFinance({ cashBalance: syncedBalance });
       renderCapitalStats();
-      alert('已重新同步診所現有可用資金。');
+      alert('已重新同步現有可用資金。');
     }
 
     function resetWithDifficulty(diffKey, capAmount) {
       const level = DIFFICULTY_LEVELS[diffKey] || { label: '自訂開局', capital: capAmount };
-      if (!confirm(`確定要以【${level.label}：NT$ ${capAmount.toLocaleString()}】重置整間診所嗎？\n這會清空所有看診紀錄、招募職缺、應徵名單、雇用人員、假單、排班、辭職信與發薪紀錄。`)) {
+      if (!confirm(`確定要以【${level.label}：NT$ ${capAmount.toLocaleString()}】重置整間診所嗎？\n這會清空所有看診、招募、人員、假單、排班、辭職信與發薪紀錄。`)) {
         return;
       }
       DB.resetClinic(capAmount, diffKey);
@@ -476,18 +589,25 @@
       renderDirectorPayForm();
       renderPayrollCalculator();
       renderPayrollHistory();
-      alert(`已切換至【${level.label}】，起始資金 NT$ ${capAmount.toLocaleString()}，可以開始新一輪經營！`);
+      alert(`已切換至【${level.label}】，起始資金 NT$ ${capAmount.toLocaleString()}！`);
     }
 
     function toggleMemberReward(memberId, rewardKey, checked) {
       const data = DB.load();
       if (memberId === DIRECTOR_ID) {
-        const nextR = { ...createEmptyRewards(), ...(data.director.rewards || {}), [rewardKey]: !!checked };
-        data.director.rewards = nextR;
+        data.director.rewards = {
+          ...createEmptyRewards(),
+          ...(data.director.rewards || {}),
+          [rewardKey]: !!checked
+        };
       } else {
         const st = (data.hiring.staff || []).find(s => s.id === memberId);
         if (!st) return;
-        st.rewards = { ...createEmptyRewards(), ...(st.rewards || {}), [rewardKey]: !!checked };
+        st.rewards = {
+          ...createEmptyRewards(),
+          ...(st.rewards || {}),
+          [rewardKey]: !!checked
+        };
       }
       DB.save(data);
       renderPayrollCalculator();
@@ -503,8 +623,7 @@
     }
 
     function updateAdjustment(monthStr, memberId, rawVal) {
-      const key = getAdjKey(monthStr, memberId);
-      manualAdjustments[key] = Number(rawVal) || 0;
+      manualAdjustments[getAdjKey(monthStr, memberId)] = Number(rawVal) || 0;
       updateGrandTotalDisplay(monthStr);
     }
 
@@ -517,14 +636,8 @@
       return members.map(m => {
         const sim = simulateMemberMonth(m, monthStr, sched, couponCost);
         const adjustment = getMemberAdjustment(monthStr, m.id);
-        const totalMemberPayout = Math.max(0, sim.basePayAmount + sim.rewardCost + adjustment);
-
-        return {
-          member: m,
-          sim,
-          adjustment,
-          totalMemberPayout
-        };
+        const totalMemberPayout = Math.max(0, sim.netBaseAfterLeave + sim.rewardCost + adjustment);
+        return { member: m, sim, adjustment, totalMemberPayout };
       });
     }
 
@@ -541,8 +654,8 @@
       const alreadyPaid = (fin.payrollHistory || []).some(p => p.month === monthStr);
 
       document.getElementById('payroll-month-badge').innerHTML = alreadyPaid
-        ? '<span class="badge badge-done">本月已完成發薪歸檔</span>'
-        : '<span class="badge badge-warm">尚未發放（每月 5 號發薪日）</span>';
+        ? '<span class="badge badge-done">本月已發薪歸檔</span>'
+        : '<span class="badge badge-warm">尚未發放（每月 5 號發薪）</span>';
 
       const rows = getPayrollRowsData(monthStr);
       const listEl = document.getElementById('payroll-staff-list');
@@ -551,29 +664,29 @@
         const { member, sim, adjustment, totalMemberPayout } = r;
         const rewards = { ...createEmptyRewards(), ...(member.rewards || {}) };
         const isHourly = member.payType === '時薪';
-        const perfEst = Math.round(sim.basePayAmount * 0.05);
+        const perfEst = Math.round(sim.netBaseAfterLeave * 0.05);
 
         const payDesc = isHourly
-          ? `時薪 NT$ ${Number(member.basePay).toLocaleString()} × ${sim.totalHours}h（${sim.workDays} 天）`
-          : `固定月薪 NT$ ${Number(member.basePay).toLocaleString()}（排班 ${sim.workDays} 天）`;
+          ? `時薪 NT$ ${Number(member.basePay).toLocaleString()} × ${sim.totalHours}h`
+          : `月薪 NT$ ${Number(member.basePay).toLocaleString()}${sim.leaveDeduction > 0 ? `（扣假 -NT$ ${sim.leaveDeduction.toLocaleString()}）` : ''}`;
 
         const expText = member.isDirector
           ? '院長支援'
-          : `在職 ${member.tenureMonths} 月／期待薪資 NT$ ${sim.expectedPay.toLocaleString()}${sim.belowExpected ? '（低於期待：心情 -10%）' : ''}`;
+          : `在職 ${member.tenureMonths} 月／期待 NT$ ${sim.expectedPay.toLocaleString()}${sim.belowExpected ? '（低於期待：心情 -10%）' : ''}`;
 
         return `
           <div class="record-item">
             <div class="record-header">
               <strong>${member.name}（${member.role}・${member.payType}制）</strong>
-              <span class="badge">本期實發：NT$ ${totalMemberPayout.toLocaleString()}</span>
+              <span class="badge">實發：NT$ ${totalMemberPayout.toLocaleString()}</span>
             </div>
-            <div style="font-size:0.86rem; color:var(--muted); margin-top:4px;">
+            <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
               ${payDesc} ／ ${expText}
             </div>
             <div class="state-badges">
-              <span class="state-tag ${sim.finalFatigue > 70 ? 'warn' : ''}">結算疲勞度：<strong>${sim.finalFatigue}%</strong></span>
-              <span class="state-tag ${sim.finalMood < 30 ? 'warn' : ''}">結算心情值：<strong>${sim.finalMood}%</strong></span>
-              <span class="state-tag">獎勵增益：心情 +${sim.rewardFx.moodGain}% / 疲勞 -${sim.rewardFx.fatigueRelief}%（上限 +30% / -35%）</span>
+              <span class="state-tag ${sim.finalFatigue > 70 ? 'warn' : ''}">疲勞度：<strong>${sim.finalFatigue}%</strong></span>
+              <span class="state-tag ${sim.finalMood < 30 ? 'warn' : ''}">心情值：<strong>${sim.finalMood}%</strong></span>
+              <span class="state-tag">獎勵恢復：心情 +${sim.rewardFx.moodGain}% / 疲勞 -${sim.rewardFx.fatigueRelief}%（上限 +30% / -35%）</span>
             </div>
 
             <div class="reward-checks">
@@ -583,7 +696,7 @@
                 <span>表現獎金（NT$ ${perfEst.toLocaleString()}，0.05倍／心情 +10%）</span>
               </label>
 
-              <label class="reward-check-item ${isHourly ? 'disabled' : ''}" title="${isHourly ? '時薪制不適用連續五日特休' : ''}">
+              <label class="reward-check-item ${isHourly ? 'disabled' : ''}">
                 <input type="checkbox" ${rewards.fiveDayLeave && !isHourly ? 'checked' : ''} ${isHourly ? 'disabled' : ''}
                   onchange="toggleMemberReward('${member.id}', 'fiveDayLeave', this.checked)">
                 <span>連續五日特休${isHourly ? '（時薪不適用）' : '（心情 +10%、疲勞 -20%）'}</span>
@@ -598,21 +711,21 @@
 
             <div class="payroll-row">
               <div>
-                <div style="font-size:0.8rem; color:var(--muted);">本薪＋獎勵支出</div>
-                <strong>NT$ ${(sim.basePayAmount + sim.rewardCost).toLocaleString()}</strong>
+                <div style="font-size:0.78rem; color:var(--muted);">淨本薪＋獎勵</div>
+                <strong>NT$ ${(sim.netBaseAfterLeave + sim.rewardCost).toLocaleString()}</strong>
               </div>
               <div>
-                <label class="form-label" style="font-size:0.8rem; margin-bottom:4px;">手動加減項（NT$）</label>
-                <input type="number" class="form-control" style="min-height:36px; padding:6px 10px; font-size:0.88rem;"
+                <label class="form-label" style="font-size:0.78rem; margin-bottom:4px;">手動加減（NT$）</label>
+                <input type="number" class="form-control" style="min-height:34px; padding:4px 8px; font-size:0.85rem;"
                   step="100" value="${adjustment}"
                   onchange="updateAdjustment('${monthStr}', '${member.id}', this.value)">
               </div>
               <div>
-                <div style="font-size:0.8rem; color:var(--muted);">發薪日制度</div>
-                <span style="font-size:0.88rem;">每月 5 號發薪</span>
+                <div style="font-size:0.78rem; color:var(--muted);">發薪日制度</div>
+                <span>每月 5 號發薪</span>
               </div>
               <div>
-                <div style="font-size:0.8rem; color:var(--muted);">個人最終實發</div>
+                <div style="font-size:0.78rem; color:var(--muted);">最終實發</div>
                 <strong style="color:var(--primary);">NT$ ${totalMemberPayout.toLocaleString()}</strong>
               </div>
             </div>
@@ -624,36 +737,30 @@
     }
 
     function buildResignationLetter(member, monthStr, fatigue, mood) {
-      return `院長您好：\n最近診所的排班與工作節奏讓我感到相當吃力（目前疲勞度 ${fatigue}%、心情值 ${mood}%）。經過審慎思考後，我決定提出辭呈，希望能先好好休息與調整身心。謝謝森嶼一直以來的照顧！\n（${monthStr} 發薪結算通知・${member.name}）`;
+      return `院長您好：\n這段時間的排班與工作壓力讓我感到相當吃力（目前疲勞度 ${fatigue}%、心情值 ${mood}%）。經過審慎考慮後，我決定提出辭呈，希望能先好好休息與調整狀態。謝謝森嶼這段時間的照顧！\n（${monthStr} 發薪結算・${member.name}）`;
     }
 
     function executePayroll() {
       const monthStr = document.getElementById('payroll-month').value || currentMonthStr;
       const rows = getPayrollRowsData(monthStr);
-      if (rows.length === 0) {
-        alert('目前沒有可發放薪資的人員。');
-        return;
-      }
+      if (rows.length === 0) return alert('目前沒有可發放薪資的人員。');
 
       const data = DB.load();
       const fin = data.finance;
       const exists = (fin.payrollHistory || []).some(p => p.month === monthStr);
-      if (exists) {
-        if (!confirm(`${monthStr} 已經有發薪歸檔紀錄，確定要再次發放並推進月份嗎？`)) {
-          return;
-        }
+      if (exists && !confirm(`${monthStr} 已有發薪歸檔紀錄，確定要再次發薪並推進月份嗎？`)) {
+        return;
       }
 
       const totalPaid = rows.reduce((sum, r) => sum + r.totalMemberPayout, 0);
       if (totalPaid > Number(fin.cashBalance || 0)) {
-        if (!confirm(`本期發放總額 NT$ ${totalPaid.toLocaleString()} 高於目前診所現有資金 NT$ ${Number(fin.cashBalance || 0).toLocaleString()}，仍要強制發薪嗎？`)) {
+        if (!confirm(`本期發放總額 NT$ ${totalPaid.toLocaleString()} 高於目前資金 NT$ ${Number(fin.cashBalance || 0).toLocaleString()}，仍要強制發薪嗎？`)) {
           return;
         }
       }
 
       const newResignations = [];
 
-      // 更新每位在職職員狀態與在職月數 +1
       data.hiring.staff = (data.hiring.staff || []).map(st => {
         const matched = rows.find(r => r.member.id === st.id);
         if (!matched) return st;
@@ -687,7 +794,6 @@
         };
       });
 
-      // 更新院長狀態與在職月數 +1
       const dirRow = rows.find(r => r.member.id === DIRECTOR_ID);
       if (dirRow) {
         data.director = {
@@ -699,7 +805,6 @@
         };
       }
 
-      // 加入新產生的辭職信
       data.hiring.resignations = [...newResignations, ...(data.hiring.resignations || [])];
 
       const record = {
@@ -714,6 +819,7 @@
           role: r.member.role,
           payType: r.member.payType,
           basePayAmount: r.sim.basePayAmount,
+          leaveDeduction: r.sim.leaveDeduction,
           rewardCost: r.sim.rewardCost,
           adjustment: r.adjustment,
           finalPay: r.totalMemberPayout,
@@ -732,10 +838,10 @@
       renderPayrollHistory();
 
       const resignMsg = newResignations.length > 0
-        ? `\n注意：有 ${newResignations.length} 位員工心情低於 30% 且觸發辭職信（${newResignations.map(n => n.staffName).join('、')}），請至「招募與排班 → 4. 辭職信與人事調動」查看！`
+        ? `\n注意：有 ${newResignations.length} 位員工心情低於 30% 且觸發辭職信（${newResignations.map(n => n.staffName).join('、')}），請至「招募與排班 → 4. 辭職信與調動」查看！`
         : '';
 
-      alert(`已完成 ${monthStr}（每月 5 號發薪）薪資發放 NT$ ${totalPaid.toLocaleString()}，並推進 1 個月！${resignMsg}`);
+      alert(`已完成 ${monthStr} 發薪 NT$ ${totalPaid.toLocaleString()}，並推進 1 個月！${resignMsg}`);
     }
 
     function renderPayrollHistory() {
@@ -747,21 +853,24 @@
         return;
       }
 
-      el.innerHTML = history.map(item => {
+      el.innerHTML = history.map((item, idx) => {
         const detailLines = (item.details || [])
-          .map(d => `${d.name}（${d.role}）：實發 NT$ ${Number(d.finalPay).toLocaleString()}（本薪 ${Number(d.basePayAmount || 0).toLocaleString()}／獎勵 ${Number(d.rewardCost || 0).toLocaleString()}／加減 ${Number(d.adjustment || 0) >= 0 ? '+' : ''}${Number(d.adjustment || 0).toLocaleString()}｜疲勞 ${d.finalFatigue ?? '-'}%・心情 ${d.finalMood ?? '-'}%）`)
+          .map(d => `${d.name}（${d.role}）：實發 NT$ ${Number(d.finalPay).toLocaleString()}（本薪 ${Number(d.basePayAmount || 0).toLocaleString()}／扣假 -${Number(d.leaveDeduction || 0).toLocaleString()}／獎勵 ${Number(d.rewardCost || 0).toLocaleString()}／加減 ${Number(d.adjustment || 0) >= 0 ? '+' : ''}${Number(d.adjustment || 0).toLocaleString()}｜疲勞 ${d.finalFatigue ?? '-'}%・心情 ${d.finalMood ?? '-'}%）`)
           .join('<br>');
 
         return `
           <div class="record-item">
             <div class="record-header">
               <strong>${item.month} 薪資單（${item.payScheduleRule || '每月 5 號發薪'}）</strong>
-              <span class="badge badge-done">實發總計 NT$ ${Number(item.totalPaid).toLocaleString()}</span>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="badge badge-done">實發總計 NT$ ${Number(item.totalPaid).toLocaleString()}</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('pay-detail-${idx}', this)">展開明細</button>
+              </div>
             </div>
-            <div style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">
-              發放操作時間：${item.paidAt}${item.resignationCount ? ` ／ 新增辭職信 ${item.resignationCount} 封` : ''}
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+              發放時間：${item.paidAt}${item.resignationCount ? ` ／ 新增辭職信 ${item.resignationCount} 封` : ''}
             </div>
-            <div style="font-size:0.88rem; line-height:1.7;">
+            <div id="pay-detail-${idx}" class="collapsible-body" style="display:none; font-size:0.86rem; line-height:1.7;">
               ${detailLines}
             </div>
           </div>
