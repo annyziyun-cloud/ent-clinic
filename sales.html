@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>營收總計 - 森嶼耳鼻喉科診所</title>
+  <link rel="stylesheet" href="css/style.css?v=5">
+  <style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="navbar-brand">森嶼耳鼻喉科診所</a>
+    <div class="nav-links">
+      <a href="index.html">大廳</a>
+      <a href="patient.html">病患端</a>
+      <a href="counter.html">櫃檯端</a>
+      <a href="doctor.html">醫師端</a>
+      <a href="sales.html" class="active">營收總計</a>
+      <a href="salary.html">薪資與資金</a>
+      <a href="hiring.html">招募與排班</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">營收總計報表</h1>
+
+    <div class="sub-card">
+      <div class="form-grid" style="align-items:end; margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="nhi-points-input">每人看診健保點數（1 點 = 1 元）</label>
+          <input type="number" id="nhi-points-input" class="form-control" min="0" step="10" value="500">
+        </div>
+        <div>
+          <button type="button" class="btn btn-outline" onclick="saveNhiPoints()">更新健保點數標準</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('tab-daily', this); renderDailySales();">每日營收總計</button>
+      <button type="button" class="tab-btn" onclick="switchTab('tab-monthly', this); renderMonthlySales();">月營收總計</button>
+    </div>
+
+    <!-- 每日營收總計 -->
+    <section id="tab-daily" class="tab-panel active">
+      <div class="filter-bar">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="daily-date">選擇日期</label>
+          <input type="date" id="daily-date" class="form-control" onchange="renderDailySales()">
+        </div>
+      </div>
+
+      <div id="daily-stats" class="stats-grid"></div>
+
+      <h2 class="section-title">當日已完成結帳明細</h2>
+      <div id="daily-list" class="record-list"></div>
+    </section>
+
+    <!-- 月營收總計 -->
+    <section id="tab-monthly" class="tab-panel">
+      <div class="filter-bar">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="monthly-picker">選擇月份</label>
+          <input type="month" id="monthly-picker" class="form-control" onchange="renderMonthlySales()">
+        </div>
+      </div>
+
+      <div id="monthly-stats" class="stats-grid"></div>
+
+      <h2 class="section-title">當月每日營收彙整</h2>
+      <div id="monthly-list" class="record-list"></div>
+    </section>
+  </main>
+
+  <script src="js/db.js?v=6"></script>
+  <script>
+    const now = new Date();
+    const todayStr = now.toISOString().split('T')[0];
+    const currentMonthStr = todayStr.slice(0, 7);
+
+    document.getElementById('daily-date').value = todayStr;
+    document.getElementById('monthly-picker').value = currentMonthStr;
+
+    const finance = DB.getFinance();
+    document.getElementById('nhi-points-input').value = finance.nhiPointsPerVisit;
+
+    function saveNhiPoints() {
+      const pts = Number(document.getElementById('nhi-points-input').value);
+      if (isNaN(pts) || pts < 0) {
+        alert('請輸入有效的健保點數（0 以上）。');
+        return;
+      }
+      DB.updateFinance({ nhiPointsPerVisit: pts });
+      renderDailySales();
+      renderMonthlySales();
+      alert(`已更新每人看診健保點數為 ${pts} 點（NT$ ${pts}）。`);
+    }
+
+    function getPointsPerVisit() {
+      return Number(DB.getFinance().nhiPointsPerVisit) || 0;
+    }
+
+    function getDoneBookings() {
+      return DB.getBookings().filter(b => b.status === 'done');
+    }
+
+    function getBookingCash(b) {
+      if (b.payment && typeof b.payment.total === 'number') {
+        return b.payment.total;
+      }
+      const rxList = Array.isArray(b.prescription) ? b.prescription : [];
+      const selfPay = rxList.reduce((sum, item) => sum + (Number(item.selfPayPrice) || 0), 0);
+      const hasCert = b.diagnosis && b.diagnosis.certificate && b.diagnosis.certificate.issued;
+      return 200 + 50 + selfPay + (hasCert ? 150 : 0);
+    }
+
+    function renderDailySales() {
+      const targetDate = document.getElementById('daily-date').value;
+      const ptsPerVisit = getPointsPerVisit();
+      const list = getDoneBookings().filter(b => !targetDate || b.date === targetDate);
+
+      const visitCount = list.length;
+      const cashTotal = list.reduce((sum, b) => sum + getBookingCash(b), 0);
+      const nhiTotal = visitCount * ptsPerVisit;
+      const grandTotal = cashTotal + nhiTotal;
+
+      document.getElementById('daily-stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">櫃檯實收現金</div>
+          <div class="stat-value">NT$ ${cashTotal.toLocaleString()}</div>
+          <div class="stat-sub">掛號／部分負擔／自費／證明書</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">預估健保補助（1 點 = 1 元）</div>
+          <div class="stat-value">NT$ ${nhiTotal.toLocaleString()}</div>
+          <div class="stat-sub">${visitCount} 人次 × ${ptsPerVisit} 點</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">當日總營收</div>
+          <div class="stat-value" style="color:var(--primary);">NT$ ${grandTotal.toLocaleString()}</div>
+          <div class="stat-sub">實收現金 ＋ 預估健保補助</div>
+        </div>
+      `;
+
+      const listEl = document.getElementById('daily-list');
+      if (list.length === 0) {
+        listEl.innerHTML = '<p class="empty-text">該日期尚無已完成結帳的看診紀錄。</p>';
+        return;
+      }
+
+      listEl.innerHTML = list.map(b => {
+        const cash = getBookingCash(b);
+        return `
+          <div class="record-item">
+            <div class="record-header">
+              <strong>${b.session} ${String(b.queueNumber || 0).padStart(2, '0')} 號 － ${b.name}</strong>
+              <span class="badge badge-done">實收 NT$ ${cash.toLocaleString()}</span>
+            </div>
+            <div style="font-size:0.88rem; color:var(--muted);">
+              日期：${b.date} ／ 診斷：${(b.diagnosis && b.diagnosis.disease) || '一般診療'} ／ 預估健保補助：NT$ ${ptsPerVisit.toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMonthlySales() {
+      const targetMonth = document.getElementById('monthly-picker').value;
+      const ptsPerVisit = getPointsPerVisit();
+      const list = getDoneBookings().filter(b => !targetMonth || (b.date && b.date.startsWith(targetMonth)));
+
+      const visitCount = list.length;
+      const cashTotal = list.reduce((sum, b) => sum + getBookingCash(b), 0);
+      const nhiTotal = visitCount * ptsPerVisit;
+      const grandTotal = cashTotal + nhiTotal;
+
+      document.getElementById('monthly-stats').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">本月看診總人次</div>
+          <div class="stat-value">${visitCount} 人次</div>
+          <div class="stat-sub">已完成發藥結案紀錄</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本月櫃檯實收現金</div>
+          <div class="stat-value">NT$ ${cashTotal.toLocaleString()}</div>
+          <div class="stat-sub">累計現場收款</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本月預估健保補助</div>
+          <div class="stat-value">NT$ ${nhiTotal.toLocaleString()}</div>
+          <div class="stat-sub">${visitCount} 人次 × ${ptsPerVisit} 點</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本月總營收</div>
+          <div class="stat-value" style="color:var(--primary);">NT$ ${grandTotal.toLocaleString()}</div>
+          <div class="stat-sub">實收現金 ＋ 預估健保補助</div>
+        </div>
+      `;
+
+      const grouped = {};
+      list.forEach(b => {
+        const d = b.date || '未標註日期';
+        if (!grouped[d]) grouped[d] = { count: 0, cash: 0 };
+        grouped[d].count += 1;
+        grouped[d].cash += getBookingCash(b);
+      });
+
+      const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      const listEl = document.getElementById('monthly-list');
+
+      if (dates.length === 0) {
+        listEl.innerHTML = '<p class="empty-text">該月份尚無已完成結帳的看診紀錄。</p>';
+        return;
+      }
+
+      listEl.innerHTML = dates.map(d => {
+        const item = grouped[d];
+        const dayNhi = item.count * ptsPerVisit;
+        const dayTotal = item.cash + dayNhi;
+        return `
+          <div class="record-item">
+            <div class="record-header">
+              <strong>${d}（${item.count} 人次）</strong>
+              <span class="badge badge-done">當日合計 NT$ ${dayTotal.toLocaleString()}</span>
+            </div>
+            <div style="font-size:0.88rem; color:var(--muted);">
+              櫃檯實收現金：NT$ ${item.cash.toLocaleString()} ／ 預估健保補助：NT$ ${dayNhi.toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderDailySales();
+    renderMonthlySales();
+  </script>
+</body>
+</html>
