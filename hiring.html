@@ -336,7 +336,7 @@
     </section>
   </main>
 
-  <script src="js/db.js?v=6"></script>
+  <script src="js/db.js?v=7"></script>
   <script>
     const ROLES = ['櫃台', '護理師', '藥劑師', '醫師'];
     const SESSIONS = ['早診', '午診', '晚診'];
@@ -419,7 +419,47 @@
       `).join('');
     }
 
-    // ================= 2. 應徵名單、邀請面試與分數排序 =================
+    // ================= 2. 應徵名單、自動匯入、邀請面試與分數排序 =================
+    function importRandomCandidates(count = 3) {
+      if (typeof CANDIDATE_POOL === 'undefined' || CANDIDATE_POOL.length === 0) {
+        alert('找不到預設應徵者資料池，請確認 js/db.js 已加入 CANDIDATE_POOL。');
+        return;
+      }
+
+      const data = DB.load();
+      const existingNames = new Set(data.hiring.applicants.map(a => a.name));
+      const availablePool = CANDIDATE_POOL.filter(c => !existingNames.has(c.name));
+
+      if (availablePool.length === 0) {
+        alert('30 筆預設應徵者資料已經全部匯入完畢囉！你仍可繼續手動新增應徵者。');
+        return;
+      }
+
+      const shuffled = [...availablePool].sort(() => Math.random() - 0.5);
+      const picked = shuffled.slice(0, Math.min(count, shuffled.length));
+
+      picked.forEach((c, idx) => {
+        data.hiring.applicants.push({
+          id: 'app_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+          role: c.role,
+          name: c.name,
+          phone: c.phone,
+          payType: c.payType,
+          expectedPay: c.expectedPay,
+          avail: c.avail,
+          note: c.note,
+          interview: null,
+          score: c.score,
+          comment: c.comment,
+          status: '待審核'
+        });
+      });
+
+      DB.save(data);
+      renderApplicants();
+      alert(`已隨機匯入 ${picked.length} 位應徵者（${picked.map(p => `${p.name}・${p.role}`).join('、')}），並依分數由高至低排列！`);
+    }
+
     document.getElementById('form-applicant').addEventListener('submit', function(e) {
       e.preventDefault();
       const data = DB.load();
@@ -432,10 +472,10 @@
         expectedPay: Number(document.getElementById('app-expected-pay').value) || 0,
         avail: document.getElementById('app-avail').value.trim(),
         note: document.getElementById('app-note').value.trim(),
-        interview: null, // { date, timeSlot }
+        interview: null,
         score: null,
         comment: '',
-        status: '待審核' // 待審核 | 已安排面試 | 已錄取 | 已婉拒
+        status: '待審核'
       });
       DB.save(data);
       this.reset();
@@ -535,13 +575,13 @@
         .sort((a, b) => {
           const sa = typeof a.score === 'number' ? a.score : -1;
           const sb = typeof b.score === 'number' ? b.score : -1;
-          if (sb !== sa) return sb - sa; // 分數由高至低排列
+          if (sb !== sa) return sb - sa;
           return a.name.localeCompare(b.name, 'zh-Hant');
         });
 
       const el = document.getElementById('applicants-list');
       if (apps.length === 0) {
-        el.innerHTML = '<p class="empty-text">目前尚無符合條件的應徵者資料。</p>';
+        el.innerHTML = '<p class="empty-text">目前尚無符合條件的應徵者資料，可手動新增或點選「自動匯入（隨機 3 筆）」。</p>';
         return;
       }
 
@@ -707,13 +747,11 @@
         }
       });
 
-      // 疲勞度（0~100）：連上超過 5 天、晚診過多會上升
       let fatigue = 15;
       if (maxConsecutive > 5) fatigue += (maxConsecutive - 5) * 18;
       if (eveningCount > 6) fatigue += (eveningCount - 6) * 6;
       fatigue = Math.min(100, Math.max(0, fatigue));
 
-      // 心情值（0~100）：避開特殊狀況與疲勞度低可維持高分
       let mood = 90;
       if (maxConsecutive > 5) mood -= (maxConsecutive - 5) * 15;
       if (eveningCount > 8) mood -= (eveningCount - 8) * 5;
