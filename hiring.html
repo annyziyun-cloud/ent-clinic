@@ -144,6 +144,7 @@
       <a href="sales.html">營收總計</a>
       <a href="salary.html">薪資與資金</a>
       <a href="hiring.html" class="active">招募與排班</a>
+      <a href="rules.html">遊玩須知</a>
     </div>
   </nav>
 
@@ -163,7 +164,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label" for="job-role">職務名稱</label>
-            <select id="job-role" class="form-control" required>
+            <select id="job-role" class="form-control" onchange="applyRoleTemplate(true)" required>
               <option value="櫃台">櫃台人員</option>
               <option value="護理師">護理師</option>
               <option value="藥劑師">藥劑師</option>
@@ -195,8 +196,11 @@
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label" for="job-desc">職務需求與班別說明</label>
-          <input type="text" id="job-desc" class="form-control" placeholder="例如：需能配合晚診、細心親切、具診所經驗佳">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+            <label class="form-label" for="job-desc" style="margin-bottom:0;">職務需求與班別說明</label>
+            <button type="button" class="btn btn-outline btn-sm" onclick="applyRoleTemplate(false)">重新帶入此職務預設說明</button>
+          </div>
+          <input type="text" id="job-desc" class="form-control" placeholder="選擇職務會自動代入基本需求與班別說明，也可自行修改">
         </div>
         <button type="submit" class="btn btn-primary">發布職缺</button>
       </form>
@@ -342,6 +346,56 @@
     const SESSIONS = ['早診', '午診', '晚診'];
     const SESSION_HOURS = { '早診': 3, '午診': 3, '晚診': 2.5 };
 
+    // 各職務預設基本需求與班別說明
+    const ROLE_TEMPLATES = {
+      '櫃台': {
+        payType: '月薪',
+        payAmount: 38000,
+        desc: '負責掛號報到、初診建檔、健保卡核對與收費找零；班別涵蓋早診（09:00-12:00）、午診（14:30-17:30）、晚診（18:30-21:00），需親切細心、團隊溝通順暢者。'
+      },
+      '護理師': {
+        payType: '月薪',
+        payAmount: 44000,
+        desc: '負責跟診協助、吸鼻涕／蒸氣治療／耳部處置與過敏用藥提醒；具護理師執照，需配合早／午／晚診排班，需親切細心、團隊溝通順暢者。'
+      },
+      '藥劑師': {
+        payType: '月薪',
+        payAmount: 68000,
+        desc: '負責處方箋核對、藥品調劑、用藥叮嚀與藥品盤點；具藥師執照，可依班表安排早／午／晚診時段，做事細心謹慎。'
+      },
+      '醫師': {
+        payType: '時薪',
+        payAmount: 2000,
+        desc: '負責耳鼻喉科門診診療、耳溫與快篩判讀、診斷證明書與回診提醒開立及處方箋決策；具醫師執照，可配合早／午／晚診排班。'
+      }
+    };
+
+    let lastAppliedRole = '';
+
+    function applyRoleTemplate(onlyIfEmptyOrPreviousTemplate) {
+      const roleVal = document.getElementById('job-role').value;
+      const tpl = ROLE_TEMPLATES[roleVal];
+      if (!tpl) return;
+
+      const descInput = document.getElementById('job-desc');
+      const payTypeSelect = document.getElementById('job-pay-type');
+      const payAmountInput = document.getElementById('job-pay-amount');
+
+      const prevTplDesc = ROLE_TEMPLATES[lastAppliedRole] ? ROLE_TEMPLATES[lastAppliedRole].desc : '';
+      const currentDesc = descInput.value.trim();
+
+      if (!onlyIfEmptyOrPreviousTemplate || currentDesc === '' || currentDesc === prevTplDesc) {
+        descInput.value = tpl.desc;
+      }
+
+      if (!onlyIfEmptyOrPreviousTemplate || payAmountInput.value === '') {
+        payTypeSelect.value = tpl.payType;
+        payAmountInput.value = tpl.payAmount;
+      }
+
+      lastAppliedRole = roleVal;
+    }
+
     const today = new Date();
     const todayIso = today.toISOString().split('T')[0];
     const currentMonth = todayIso.slice(0, 7);
@@ -349,6 +403,7 @@
     document.getElementById('job-start').value = todayIso;
     document.getElementById('leave-date').value = todayIso;
     document.getElementById('roster-month').value = currentMonth;
+    applyRoleTemplate(false);
 
     // ================= 1. 職缺刊登 =================
     document.getElementById('form-job').addEventListener('submit', function(e) {
@@ -370,6 +425,8 @@
       this.reset();
       document.getElementById('job-start').value = todayIso;
       document.getElementById('job-headcount').value = 1;
+      lastAppliedRole = '';
+      applyRoleTemplate(false);
       renderJobs();
       alert('職缺已發布，開始接收應徵者！');
     });
