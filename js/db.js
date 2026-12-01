@@ -17,15 +17,27 @@ const DB_KEY = 'ent_clinic_db_v1';
 const DEFAULT_CAPITAL = 300000;
 const DEFAULT_NHI_POINTS = 500;
 
+const DIFFICULTY_LEVELS = {
+  hard: { key: 'hard', label: '困難模式', capital: 300000 },
+  normal: { key: 'normal', label: '普通模式', capital: 500000 },
+  easy: { key: 'easy', label: '簡單模式', capital: 1000000 }
+};
+
 const DB = {
   createEmptyData() {
     return {
       cards: [],
       bookings: [],
       patients: [],
+      director: {
+        nickname: '',
+        payType: '月薪',
+        basePay: 0
+      },
       finance: {
         initialCapital: DEFAULT_CAPITAL,
         cashBalance: DEFAULT_CAPITAL,
+        difficulty: 'hard',
         nhiPointsPerVisit: DEFAULT_NHI_POINTS,
         payrollHistory: []
       },
@@ -34,7 +46,7 @@ const DB = {
         applicants: [],
         staff: [],
         leaves: [],
-        schedules: {} // 格式: { '2026-12': { confirmed: false, confirmedAt: null, days: { '2026-12-01': { 早診: { 櫃台: [], 護理師: [], 藥劑師: [], 醫師: [] } } } } }
+        schedules: {}
       }
     };
   },
@@ -50,11 +62,19 @@ const DB = {
         cards: Array.isArray(data.cards) ? data.cards : [],
         bookings: Array.isArray(data.bookings) ? data.bookings : [],
         patients: Array.isArray(data.patients) ? data.patients : [],
+        director: {
+          nickname: (data.director && typeof data.director.nickname === 'string')
+            ? data.director.nickname : '',
+          payType: (data.director && data.director.payType) || '月薪',
+          basePay: (data.director && typeof data.director.basePay === 'number')
+            ? data.director.basePay : 0
+        },
         finance: {
           initialCapital: typeof (data.finance && data.finance.initialCapital) === 'number'
             ? data.finance.initialCapital : DEFAULT_CAPITAL,
           cashBalance: typeof (data.finance && data.finance.cashBalance) === 'number'
             ? data.finance.cashBalance : DEFAULT_CAPITAL,
+          difficulty: (data.finance && data.finance.difficulty) || 'hard',
           nhiPointsPerVisit: typeof (data.finance && data.finance.nhiPointsPerVisit) === 'number'
             ? data.finance.nhiPointsPerVisit : DEFAULT_NHI_POINTS,
           payrollHistory: Array.isArray(data.finance && data.finance.payrollHistory)
@@ -78,17 +98,30 @@ const DB = {
     localStorage.setItem(DB_KEY, JSON.stringify(data));
   },
 
-  // 重置診所（清空看診紀錄、雇用人員、應徵、假單、排班與發薪，並還原起始資金）
-  resetClinic(newInitialCapital) {
+  getDirector() {
+    return this.load().director;
+  },
+
+  updateDirector(updates) {
+    const data = this.load();
+    data.director = { ...data.director, ...updates };
+    this.save(data);
+    return data.director;
+  },
+
+  // 重置診所（保留院長暱稱與設定，清空看診、招募、人員、假單、排班與發薪，並依難度重設資金）
+  resetClinic(newInitialCapital, difficultyKey) {
     const cap = Number(newInitialCapital) > 0 ? Number(newInitialCapital) : DEFAULT_CAPITAL;
+    const prevDirector = this.getDirector();
     const fresh = this.createEmptyData();
+    fresh.director = prevDirector;
     fresh.finance.initialCapital = cap;
     fresh.finance.cashBalance = cap;
+    fresh.finance.difficulty = difficultyKey || (cap >= 1000000 ? 'easy' : cap >= 500000 ? 'normal' : 'hard');
     this.save(fresh);
     return fresh;
   },
 
-  // --- 營運財務 ---
   getFinance() {
     return this.load().finance;
   },
@@ -100,7 +133,6 @@ const DB = {
     return data.finance;
   },
 
-  // --- 數位健保卡 ---
   getCards() {
     return this.load().cards;
   },
@@ -126,7 +158,6 @@ const DB = {
     this.save(data);
   },
 
-  // --- 病患初診檔案 ---
   getPatients() {
     return this.load().patients;
   },
@@ -173,7 +204,6 @@ const DB = {
     return record;
   },
 
-  // --- 診所掛號／預約 ---
   getBookings() {
     return this.load().bookings;
   },
@@ -407,9 +437,7 @@ const MEDICINES = [
   }
 ];
 
-// 固定應徵者資料池（共 30 位，供「招募與排班」一鍵隨機匯入 3 筆使用）
 const CANDIDATE_POOL = [
-  // 櫃台人員（8 位）
   {
     role: '櫃台', name: '林郁婷', phone: '0922-418-730', payType: '月薪', expectedPay: 36000,
     avail: '早午晚皆可／週三晚不克', note: '曾任診所櫃檯 2 年，熟悉健保報到與批價收費',
@@ -450,8 +478,6 @@ const CANDIDATE_POOL = [
     avail: '午診與晚診可', note: '曾任補習班行政，擅長與家長及小朋友溝通',
     score: 82, comment: '很會跟家長溝通，午晚診銜接順暢。'
   },
-
-  // 護理師（8 位）
   {
     role: '護理師', name: '李佳蓉', phone: '0912-654-309', payType: '月薪', expectedPay: 45000,
     avail: '早午晚皆可', note: '具護理師執照，曾任耳鼻喉科跟診 3 年，熟悉吸鼻涕與蒸氣操作',
@@ -492,8 +518,6 @@ const CANDIDATE_POOL = [
     avail: '晚診可', note: '曾任診所兼職護理師，熟悉基本衛教',
     score: 78, comment: '晚診可支援，能減輕晚間跟診壓力。'
   },
-
-  // 藥劑師（7 位）
   {
     role: '藥劑師', name: '葉俊宏', phone: '0915-781-204', payType: '月薪', expectedPay: 68000,
     avail: '早午晚皆可', note: '具藥師執照，熟悉基層診所處方核對與用藥叮嚀',
@@ -529,8 +553,6 @@ const CANDIDATE_POOL = [
     avail: '早午晚皆可', note: '具藥師執照，條理分明、藥品盤點確實',
     score: 84, comment: '做事有條理，能把藥局秩序維持得很好。'
   },
-
-  // 醫師（7 位）
   {
     role: '醫師', name: '沈明軒', phone: '0911-238-904', payType: '月薪', expectedPay: 140000,
     avail: '早午晚皆可', note: '耳鼻喉科專科醫師，擅長鼻過敏、鼻竇炎與耳部診療',
