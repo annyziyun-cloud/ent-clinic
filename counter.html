@@ -199,17 +199,17 @@
       <div id="counter-bookings-list" class="record-list"></div>
     </div>
 
-    <!-- 區塊 3：初診資料建檔（可展開／收合） -->
+    <!-- 區塊 3：初診資料建檔（預設直接展開） -->
     <div class="block-card">
       <div class="block-header">
         <div>
           <h2 class="block-title">初診資料建檔</h2>
           <p class="block-sub">建立或更新病患基本資料、血型、身高體重與過敏史。</p>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('intake-form-body', this)">展開初診建檔</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('intake-form-body', this)">收合初診建檔</button>
       </div>
 
-      <div id="intake-form-body" class="collapsible-body" style="display:none;">
+      <div id="intake-form-body" class="collapsible-body">
         <form id="form-intake">
           <div class="form-grid">
             <div class="form-group">
@@ -268,7 +268,7 @@
       <div class="block-header">
         <div>
           <h2 class="block-title">藥局領藥、結帳收費與單據預覽</h2>
-          <p class="block-sub">點選「待領藥」病患進行領藥、收費找零與單據開立（若院長當月排櫃檯，醫師環節未填寫時會自動模擬生成）。</p>
+          <p class="block-sub">點選「待領藥」病患進行領藥、收費找零與單據開立。</p>
         </div>
       </div>
 
@@ -335,15 +335,6 @@
       return tenure >= FULL_DELEGATION_MONTHS_THRESHOLD && hasStaff && !directorHasAnyDuty;
     }
 
-    function getMonthServedCount(monthStr) {
-      const manualDone = DB.getBookings().filter(
-        b => b.status === 'done' && String(b.date || '').startsWith(monthStr)
-      ).length;
-      const simObj = (DB.load().monthSimulations || {})[monthStr] || {};
-      const extraServed = Number(simObj.extraServedCount || 0);
-      return manualDone + extraServed;
-    }
-
     function renderMonthSimulationPanel() {
       const monthStr = document.getElementById('counter-month').value || currentMonthStr;
       const diffKey = getDifficultyKey();
@@ -395,14 +386,14 @@
       } else if (canSkip) {
         statusEl.innerHTML = `
           <div class="skip-banner">
-            已達「快速跳過」條件（${allDelegated ? '經營滿 4 個月且全交員工營運' : `本月已服務 ${totalServed} 位病患 ≥ 8 人`}），可點選右上角「快速跳過結算本月」提前產生本月剩餘模擬人數與營收。
+            已達「快速跳過」條件（${allDelegated ? '經營滿 4 個月且全交員工營運' : `本月已服務 ${totalServed} 位病患 ≥ 8 人`}），可點選右上角「快速跳過結算本月」。
           </div>
         `;
       } else {
         const remain = Math.max(0, MIN_MANUAL_PATIENTS_BEFORE_SKIP - totalServed);
         statusEl.innerHTML = `
           <div class="skip-warn">
-            尚未開啟「快速跳過」：本月還需實際服務 <strong>${remain}</strong> 位病患（至少 8 人），或於診所經營滿 4 個月後將職務全交員工即可直接快速跳過。
+            本月已服務 ${totalServed} 位病患（尚差 <strong>${remain}</strong> 位達 8 人可開啟快速跳過；經營滿 4 個月全交員工時可直接快速跳過）。
           </div>
         `;
       }
@@ -411,8 +402,6 @@
     function fastSkipMonth() {
       const monthStr = document.getElementById('counter-month').value || currentMonthStr;
       const diffKey = getDifficultyKey();
-      const rule = DIFFICULTY_LEVELS[diffKey] || DIFFICULTY_LEVELS.hard;
-
       const data = DB.load();
       if (data.monthSimulations && data.monthSimulations[monthStr] && data.monthSimulations[monthStr].skipped) {
         return alert('本月已經執行過快速跳過結算。');
@@ -427,8 +416,7 @@
       const rolledWeekly = rollWeeklyPatientsByDifficulty(diffKey);
       const targetMonthTotal = Math.max(manualDone, Math.round(rolledWeekly * (daysInMonth / 7)));
       const extraServedCount = Math.max(0, targetMonthTotal - manualDone);
-      const avgFeePerVisit = 280; // 基本掛號＋部分負擔＋部分自費浮動基準
-      const simulatedCashRevenue = extraServedCount * avgFeePerVisit;
+      const simulatedCashRevenue = extraServedCount * 280;
 
       if (!data.monthSimulations) data.monthSimulations = {};
       data.monthSimulations[monthStr] = {
@@ -448,7 +436,6 @@
       alert(`已完成 ${monthStr} 快速跳過結算！每週浮動 ${rolledWeekly} 人，新增模擬看診 ${extraServedCount} 人、模擬現金營收 NT$ ${simulatedCashRevenue.toLocaleString()}。`);
     }
 
-    // 區塊 2：預約報到與發號
     function checkInBooking(bookingId) {
       const monthStr = document.getElementById('counter-month').value || currentMonthStr;
       const doneCount = DB.getBookings().filter(
@@ -479,8 +466,6 @@
         document.getElementById('pt-name').value = bk.name;
         document.getElementById('pt-phone').value = bk.phone;
         document.getElementById('pt-card').value = cardNumber;
-        const formBody = document.getElementById('intake-form-body');
-        if (formBody) formBody.style.display = 'block';
       }
 
       renderBookings();
@@ -500,7 +485,7 @@
 
       const container = document.getElementById('counter-bookings-list');
       if (list.length === 0) {
-        container.innerHTML = '<p class="empty-text">目前此日期與時段沒有預約紀錄。</p>';
+        container.innerHTML = '<p class="empty-text">目前此日期與時段沒有預約紀錄（可先至「病患端」預約或按「自動匯入預約」）。</p>';
         return;
       }
 
@@ -528,7 +513,6 @@
       }).join('');
     }
 
-    // 區塊 3：初診資料建檔
     document.getElementById('form-intake').addEventListener('submit', function(e) {
       e.preventDefault();
       const record = DB.savePatient({
@@ -547,15 +531,8 @@
       alert(`已儲存 ${record.name} 的初診病歷資料（卡號：${record.cardNumber}）。`);
     });
 
-    // 區塊 4：藥局領藥、結帳收費與單據
     function ensureSimulatedDoctorDiagnosisForCounter(bk) {
       if (bk.diagnosis && bk.diagnosis.primaryDiagnosis) return bk.diagnosis;
-      const monthStr = String(bk.date || currentMonthStr).slice(0, 7);
-      const directorIsCounter = doesDirectorHaveRoleInMonth(monthStr, '櫃台');
-      const doctorIsDirector = doesDirectorHaveRoleInMonth(monthStr, '醫師');
-
-      if (!directorIsCounter && doctorIsDirector) return null;
-
       return {
         primaryDiagnosis: '急性鼻咽炎／上呼吸道不適（系統模擬醫師診療）',
         symptoms: [bk.note || '喉嚨不適、流鼻水'],
@@ -698,7 +675,7 @@
       const queue = DB.getBookings().filter(b => b.status === 'pharmacy');
       const el = document.getElementById('pharmacy-queue-list');
       if (queue.length === 0) {
-        el.innerHTML = '<p class="empty-text">目前沒有待領藥與結帳的病患。</p>';
+        el.innerHTML = '<p class="empty-text">目前沒有待領藥與結帳的病患（醫師送出處方後會出現在此）。</p>';
         return;
       }
 
