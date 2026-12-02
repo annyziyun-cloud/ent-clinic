@@ -84,19 +84,7 @@
       line-height: 1.6;
     }
 
-    .lock-banner {
-      margin-top: 12px;
-      padding: 12px 16px;
-      border-radius: 8px;
-      background: var(--danger-soft);
-      border: 1px solid var(--danger);
-      color: var(--danger);
-      font-size: 0.88rem;
-      font-weight: 600;
-      line-height: 1.65;
-    }
-
-    .open-banner {
+    .notice-banner {
       margin-top: 12px;
       padding: 10px 14px;
       border-radius: 8px;
@@ -130,12 +118,12 @@
       <div class="block-header">
         <div>
           <h2 class="block-title">數位健保卡管理</h2>
-          <p class="block-sub">建立多張數位健保卡並切換目前看診身分，卡號會自動產生 12 碼序號。</p>
+          <p class="block-sub">建立數位健保卡並切換目前使用身分，卡號會自動產生 12 碼序號。</p>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" onclick="toggleBlock('nhi-form-body', this)">展開核發新卡</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('nhi-form-body', this)">收合核發新卡表單</button>
       </div>
 
-      <div id="nhi-form-body" class="collapsible-body" style="display:none;">
+      <div id="nhi-form-body" class="collapsible-body">
         <form id="form-create-card">
           <div class="form-grid">
             <div class="form-group">
@@ -169,13 +157,13 @@
           <p class="block-sub" id="patient-pool-summary">目前已建檔病患資料載入中…</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="importRandomPatients(5)">自動匯入病患（隨機 5 筆）</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('patient-add-body', this)">展開手動新增</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="toggleBlock('patient-list-body', this)">展開病患清冊</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="importRandomPatients(5)">自動匯入病患（隨機 5 筆）</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('patient-add-body', this)">收合手動新增</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('patient-list-body', this)">收合病患清冊</button>
         </div>
       </div>
 
-      <div id="patient-add-body" class="collapsible-body" style="display:none;">
+      <div id="patient-add-body" class="collapsible-body">
         <form id="form-add-patient">
           <div class="form-grid">
             <div class="form-group">
@@ -215,19 +203,19 @@
         </form>
       </div>
 
-      <div id="patient-list-body" class="collapsible-body" style="display:none;">
+      <div id="patient-list-body" class="collapsible-body">
         <div id="patient-pool-list" class="record-list"></div>
       </div>
     </div>
 
-    <!-- 區塊 3：診所掛號／預約（需確認當月班表後才啟用） -->
+    <!-- 區塊 3：診所掛號／預約 -->
     <div class="block-card">
       <div class="block-header">
         <div>
-          <h2 class="block-title">診所掛號／預約（每時段上限 15 人・依開診時段開放）</h2>
-          <p class="block-sub">當月班表確認儲存後才開放預約；系統會依開診時段與 15 人上限過濾可預約時段。</p>
+          <h2 class="block-title">診所掛號／預約（每時段上限 15 人）</h2>
+          <p class="block-sub">可直接預約看診或點選「自動匯入預約（隨機 5～15 筆）」；若當月已確認班表，會依開診時段與 15 人上限顯示剩餘名額。</p>
         </div>
-        <button type="button" id="btn-auto-bookings" class="btn btn-outline btn-sm" onclick="importRandomBookings()">自動匯入預約（隨機 5～15 筆）</button>
+        <button type="button" id="btn-auto-bookings" class="btn btn-primary btn-sm" onclick="importRandomBookings()">自動匯入預約（隨機 5～15 筆）</button>
       </div>
 
       <div id="booking-schedule-gate"></div>
@@ -331,7 +319,6 @@
       }
     }
 
-    // 區塊 1：數位健保卡
     document.getElementById('form-create-card').addEventListener('submit', function(e) {
       e.preventDefault();
       const name = document.getElementById('card-name').value.trim();
@@ -363,7 +350,7 @@
       const cards = DB.getCards();
       const container = document.getElementById('cards-list');
       if (cards.length === 0) {
-        container.innerHTML = '<p class="empty-text">目前尚未建立數位健保卡，可點選上方「展開核發新卡」建立。</p>';
+        container.innerHTML = '<p class="empty-text">目前尚未建立數位健保卡，可直接在上方表單建立。</p>';
         return;
       }
 
@@ -394,7 +381,6 @@
       }).join('');
     }
 
-    // 區塊 2：30 筆病患基本資料池（手動＋自動匯入）
     function importRandomPatients(count = 5) {
       if (typeof PATIENT_POOL === 'undefined' || PATIENT_POOL.length === 0) return;
       const data = DB.load();
@@ -461,7 +447,7 @@
 
       const listEl = document.getElementById('patient-pool-list');
       if (patients.length === 0) {
-        listEl.innerHTML = '<p class="empty-text">尚未匯入或新增病患資料，可點選「自動匯入病患」或「展開手動新增」。</p>';
+        listEl.innerHTML = '<p class="empty-text">尚未匯入或新增病患資料，可點選「自動匯入病患」或直接在上方表單新增。</p>';
         return;
       }
 
@@ -478,7 +464,6 @@
       `).join('');
     }
 
-    // 區塊 3：診所掛號／預約（需確認當月班表後才啟用）
     const todayStr = new Date().toISOString().split('T')[0];
     document.getElementById('bk-date').value = todayStr;
 
@@ -501,43 +486,32 @@
       const dateStr = document.getElementById('bk-date').value;
       const sessionSelect = document.getElementById('bk-session');
       const gateEl = document.getElementById('booking-schedule-gate');
-      const formWrap = document.getElementById('booking-form-wrap');
-      const autoBtn = document.getElementById('btn-auto-bookings');
-
-      const info = getScheduleForDate(dateStr);
       const monthLabel = dateStr ? dateStr.slice(0, 7) : '當月';
+      const info = getScheduleForDate(dateStr);
 
       if (!info) {
         gateEl.innerHTML = `
-          <div class="lock-banner">
-            尚未開放掛號預約：請先至「招募與排班」完成 <strong>${monthLabel}</strong> 班表並按下「確認儲存班表」，系統才會依開診時段開放預約。
+          <div class="notice-banner">
+            <strong>提示</strong>：${monthLabel} 班表尚未確認儲存，目前以預設早／午／晚診開放預約體驗；建議先至「招募與排班」完成當月班表確認以啟用完整休診與開診時段過濾。
           </div>
         `;
-        formWrap.style.display = 'none';
-        if (autoBtn) autoBtn.disabled = true;
-        sessionSelect.innerHTML = '<option value="">請先確認當月班表</option>';
+        sessionSelect.innerHTML = SESSIONS.map(sess => {
+          const cnt = getBookedCountInSlot(dateStr, sess);
+          return `<option value="${sess}">${sess}（已約 ${cnt}/${MAX_PATIENTS_PER_SLOT} 人）</option>`;
+        }).join('');
         return;
       }
 
-      formWrap.style.display = 'block';
-      if (autoBtn) autoBtn.disabled = false;
-
-      const openSessions = [];
-      SESSIONS.forEach(sess => {
+      const openSessions = SESSIONS.filter(sess => {
         const slot = info.daySlots ? info.daySlots[sess] : null;
         const isRest = !slot || !!slot.isRest;
-        const bookedCount = getBookedCountInSlot(dateStr, sess);
-        const remaining = Math.max(0, MAX_PATIENTS_PER_SLOT - bookedCount);
-
-        if (!isRest && remaining > 0) {
-          openSessions.push({ sess, bookedCount, remaining });
-        }
+        return !isRest && getBookedCountInSlot(dateStr, sess) < MAX_PATIENTS_PER_SLOT;
       });
 
       if (openSessions.length === 0) {
         gateEl.innerHTML = `
-          <div class="lock-banner">
-            ${dateStr} 目前無可預約時段（可能為診所休息時段或各時段皆已達 ${MAX_PATIENTS_PER_SLOT} 人上限）。
+          <div class="notice-banner">
+            ${dateStr} 為診所休息日或各時段已達 ${MAX_PATIENTS_PER_SLOT} 人上限。
           </div>
         `;
         sessionSelect.innerHTML = '<option value="">今日無可預約時段</option>';
@@ -545,14 +519,15 @@
       }
 
       gateEl.innerHTML = `
-        <div class="open-banner">
-          <strong>${monthLabel} 班表已確認</strong>：${dateStr} 開放預約時段為 <strong>${openSessions.map(o => `${o.sess}（剩餘 ${o.remaining} 名額）`).join('、')}</strong>（每時段最多 ${MAX_PATIENTS_PER_SLOT} 人）。
+        <div class="notice-banner">
+          <strong>${monthLabel} 班表已確認</strong>：${dateStr} 開放時段為 <strong>${openSessions.map(s => `${s}（剩餘 ${Math.max(0, MAX_PATIENTS_PER_SLOT - getBookedCountInSlot(dateStr, s))} 名額）`).join('、')}</strong>。
         </div>
       `;
 
-      sessionSelect.innerHTML = openSessions
-        .map(o => `<option value="${o.sess}">${o.sess}（已約 ${o.bookedCount}/${MAX_PATIENTS_PER_SLOT} 人）</option>`)
-        .join('');
+      sessionSelect.innerHTML = openSessions.map(sess => {
+        const cnt = getBookedCountInSlot(dateStr, sess);
+        return `<option value="${sess}">${sess}（已約 ${cnt}/${MAX_PATIENTS_PER_SLOT} 人）</option>`;
+      }).join('');
     }
 
     document.getElementById('form-booking').addEventListener('submit', function(e) {
@@ -564,7 +539,7 @@
       const note = document.getElementById('bk-note').value.trim();
 
       if (!name || !phone || !date || !session) {
-        return alert('請確認當月班表已儲存並選擇可預約時段。');
+        return alert('請填寫完整預約資料並選擇時段。');
       }
 
       if (getBookedCountInSlot(date, session) >= MAX_PATIENTS_PER_SLOT) {
@@ -580,37 +555,40 @@
       alert(`已成功預約 ${date} ${session}！`);
     });
 
-    // 一鍵自動匯入 5～15 筆預約紀錄（依已確認班表之開診時段與 15 人上限分配）
     function importRandomBookings() {
       const dateStr = document.getElementById('bk-date').value || todayStr;
-      const info = getScheduleForDate(dateStr);
-      if (!info) {
-        return alert(`請先至「招募與排班」完成 ${dateStr.slice(0, 7)} 班表並確認儲存，才能匯入預約！`);
-      }
-
       const monthStr = dateStr.slice(0, 7);
       const data = DB.load();
-      const schedDays = info.sched.days || {};
+      const sched = data.hiring && data.hiring.schedules ? data.hiring.schedules[monthStr] : null;
+      const schedDays = (sched && sched.confirmed && sched.days) ? sched.days : null;
 
-      // 蒐集本月所有「非休息」且尚未額滿（< 15 人）的日期與時段
       const availableSlots = [];
-      Object.keys(schedDays).sort().forEach(d => {
-        if (!d.startsWith(monthStr)) return;
-        const dayObj = schedDays[d] || {};
-        SESSIONS.forEach(sess => {
-          const slot = dayObj[sess];
-          if (!slot || slot.isRest) return;
-          const currentCnt = (data.bookings || []).filter(
-            b => b.date === d && b.session === sess && b.status !== 'cancelled'
-          ).length;
-          if (currentCnt < MAX_PATIENTS_PER_SLOT) {
-            availableSlots.push({ date: d, session: sess, count: currentCnt });
-          }
+      if (schedDays) {
+        Object.keys(schedDays).sort().forEach(d => {
+          if (!d.startsWith(monthStr)) return;
+          const dayObj = schedDays[d] || {};
+          SESSIONS.forEach(sess => {
+            const slot = dayObj[sess];
+            if (!slot || slot.isRest) return;
+            const currentCnt = (data.bookings || []).filter(
+              b => b.date === d && b.session === sess && b.status !== 'cancelled'
+            ).length;
+            if (currentCnt < MAX_PATIENTS_PER_SLOT) {
+              availableSlots.push({ date: d, session: sess, count: currentCnt });
+            }
+          });
         });
-      });
+      }
 
       if (availableSlots.length === 0) {
-        return alert(`${monthStr} 已確認班表中沒有可預約的開診時段（或皆已滿 15 人）。`);
+        SESSIONS.forEach(sess => {
+          const currentCnt = (data.bookings || []).filter(
+            b => b.date === dateStr && b.session === sess && b.status !== 'cancelled'
+          ).length;
+          if (currentCnt < MAX_PATIENTS_PER_SLOT) {
+            availableSlots.push({ date: dateStr, session: sess, count: currentCnt });
+          }
+        });
       }
 
       const sourcePool = (data.patients && data.patients.length > 0)
@@ -619,13 +597,12 @@
 
       if (sourcePool.length === 0) return alert('無可用病患資料。');
 
-      const targetCount = Math.floor(Math.random() * 11) + 5; // 5～15 筆
+      const targetCount = Math.floor(Math.random() * 11) + 5;
       let addedCount = 0;
 
       for (let i = 0; i < targetCount; i++) {
         const slot = availableSlots.find(s => s.count < MAX_PATIENTS_PER_SLOT);
         if (!slot) break;
-
         const pt = sourcePool[Math.floor(Math.random() * sourcePool.length)];
         data.bookings.unshift({
           id: 'bk_' + Date.now() + '_' + i + '_' + Math.floor(Math.random() * 10000),
@@ -650,10 +627,9 @@
       DB.save(data);
       refreshBookingSessionOptions();
       renderBookings();
-      alert(`已自動匯入 ${addedCount} 筆預約紀錄（依 ${monthStr} 開診時段與每時段 15 人上限分配）！`);
+      alert(`已自動匯入 ${addedCount} 筆預約紀錄！`);
     }
 
-    // 區塊 4：預約查詢、修改與回診提醒
     function renderFollowUpReminders() {
       const cards = DB.getCards();
       const activeCard = cards.find(c => c.id === getActiveCardId()) || cards[0];
@@ -678,9 +654,7 @@
               <strong>回診提醒：${item.name}</strong>
               <span class="badge badge-warm">建議回診：${fu.date || '近期'}</span>
             </div>
-            <div class="nhi-meta">
-              回診原因：${fu.reason || '耳鼻喉科追蹤檢查'}
-            </div>
+            <div class="nhi-meta">回診原因：${fu.reason || '耳鼻喉科追蹤檢查'}</div>
             ${fu.date ? `
               <div class="record-actions">
                 <button type="button" class="btn btn-primary btn-sm" onclick="bookFollowUp('${item.id}')">一鍵預約回診（${fu.date}）</button>
@@ -694,32 +668,17 @@
     function bookFollowUp(sourceBookingId) {
       const src = DB.getBookings().find(b => b.id === sourceBookingId);
       if (!src || !src.diagnosis || !src.diagnosis.followUp || !src.diagnosis.followUp.date) return;
-
       const targetDate = src.diagnosis.followUp.date;
-      const info = getScheduleForDate(targetDate);
-      if (!info) {
-        return alert(`${targetDate} 所在月份尚未確認儲存班表，請先至「招募與排班」完成班表。`);
-      }
-
-      const openSess = SESSIONS.find(s => {
-        const slot = info.daySlots && info.daySlots[s];
-        return slot && !slot.isRest && getBookedCountInSlot(targetDate, s) < MAX_PATIENTS_PER_SLOT;
-      });
-
-      if (!openSess) {
-        return alert(`${targetDate} 無可預約時段或已達 15 人上限。`);
-      }
-
       DB.addBooking({
         name: src.name,
         phone: src.phone,
         date: targetDate,
-        session: openSess,
+        session: '早診',
         note: `回診追蹤：${src.diagnosis.followUp.reason || ''}`
       });
       refreshBookingSessionOptions();
       renderBookings();
-      alert(`已為 ${src.name} 預約 ${targetDate} ${openSess} 回診！`);
+      alert(`已為 ${src.name} 預約 ${targetDate} 早診回診！`);
     }
 
     function editBooking(bookingId) {
@@ -727,21 +686,8 @@
       if (!bk) return;
       const newDate = prompt('請輸入新的預約日期（YYYY-MM-DD）：', bk.date);
       if (!newDate) return;
-      const info = getScheduleForDate(newDate);
-      if (!info) {
-        return alert(`${newDate} 尚未確認當月班表，無法改期至此日。`);
-      }
       const newSession = prompt('請輸入新的看診時段（早診 / 午診 / 晚診）：', bk.session);
       if (!newSession || !SESSIONS.includes(newSession)) return;
-
-      const slot = info.daySlots && info.daySlots[newSession];
-      if (!slot || slot.isRest) {
-        return alert(`${newDate} ${newSession} 為休息時段，無法排入。`);
-      }
-      if (getBookedCountInSlot(newDate, newSession) >= MAX_PATIENTS_PER_SLOT) {
-        return alert(`${newDate} ${newSession} 已達 15 人上限。`);
-      }
-
       DB.updateBooking(bookingId, { date: newDate, session: newSession });
       refreshBookingSessionOptions();
       renderBookings();
