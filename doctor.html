@@ -182,7 +182,7 @@
       <div class="block-header">
         <div>
           <h2 class="block-title">診間進度與院長角色分工</h2>
-          <p class="block-sub">每月完整體驗上限 20 人；服務滿 8 人（或經營滿 4 個月全交員工）即可快速跳過結算本月。若院長當月排醫師，櫃檯掛號與結帳將由系統自動模擬配合。</p>
+          <p class="block-sub">每月完整體驗上限 20 人；服務滿 8 人（或經營滿 4 個月全交員工）即可快速跳過結算本月。可隨時點選「系統模擬櫃檯報到」快速產生候診病患。</p>
         </div>
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <input type="month" id="doctor-month" class="form-control" style="width:auto;" onchange="renderDoctorHeaderStats()">
@@ -339,17 +339,16 @@
       if (allDelegated) {
         roleText = '目前為「經營滿 4 個月・全交員工營運模式」，可直接點選「快速跳過結算本月」。';
       } else if (directorIsDoc && !directorIsCounter) {
-        roleText = '角色分工模式：院長擔任【醫師】，系統將自動模擬【櫃檯】掛號報到與領藥結帳數值（完整體驗上限 20 人）。';
+        roleText = '角色分工模式：院長擔任【醫師】，櫃檯報到與結帳可由系統自動模擬配合（完整體驗上限 20 人）。';
       } else if (directorIsCounter && !directorIsDoc) {
         roleText = '角色分工模式：院長擔任【櫃檯】，醫師診療可由系統自動模擬或手動輔助體驗。';
       } else {
-        roleText = '院長全能支援模式：可親自看診體驗，服務滿 8 人後即可開啟「快速跳過結算本月」。';
+        roleText = '院長全能支援模式：可直接看診體驗，服務滿 8 人後即可開啟「快速跳過結算本月」。';
       }
 
       document.getElementById('doc-role-banner').innerHTML = `<div class="role-banner">${roleText}</div>`;
     }
 
-    // 系統模擬櫃檯報到一批候診病患（方便院長當醫師時直接有候診病人可看）
     function simulateCounterCheckInBatch() {
       const monthStr = document.getElementById('doctor-month').value || currentMonthStr;
       const doneCount = DB.getBookings().filter(
@@ -444,7 +443,6 @@
       alert(`已完成 ${monthStr} 快速跳過結算！每週浮動 ${rolledWeekly} 人，新增模擬看診 ${extraServedCount} 人、模擬現金營收 NT$ ${simulatedCashRevenue.toLocaleString()}。`);
     }
 
-    // 區塊 2：候診與看診中名單
     function renderWaitingQueue() {
       const dateVal = document.getElementById('doc-date').value;
       const sessVal = document.getElementById('doc-session').value;
@@ -521,7 +519,7 @@
       const el = document.getElementById('selected-rx-container');
       if (!el) return;
       if (selectedRx.length === 0) {
-        el.innerHTML = '<p class="empty-text">尚未加入處方藥品或自費項目，請展開下方藥典分類點選加入。</p>';
+        el.innerHTML = '<p class="empty-text">尚未加入處方藥品或自費項目，請在下方藥典分類點選「加入處方」。</p>';
         return;
       }
 
@@ -599,7 +597,6 @@
       const directorIsDoc = doesDirectorHaveRoleInMonth(monthStr, '醫師');
       const directorIsCounter = doesDirectorHaveRoleInMonth(monthStr, '櫃台');
 
-      // 若院長當月扮演「醫師」且未兼任「櫃台」，送出處方後系統自動完成櫃檯領藥與結帳收費
       if (directorIsDoc && !directorIsCounter) {
         const selfPayTotal = selectedRx.reduce((sum, item) => sum + (Number(item.selfPayPrice) || 0), 0);
         const certFee = certIssued ? 150 : 0;
@@ -724,12 +721,7 @@
             </select>
           </div>
 
-          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('cert-extra-body', this)">展開診斷證明書設定</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('fu-extra-body', this)">展開回診追蹤設定</button>
-          </div>
-
-          <div id="cert-extra-body" class="collapsible-body" style="display:none;">
+          <div id="cert-extra-body" class="collapsible-body">
             <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:10px;">
               <input type="checkbox" id="cert-issued"> 開立診斷證明書（加收 NT$ 150）
             </label>
@@ -745,7 +737,7 @@
             </div>
           </div>
 
-          <div id="fu-extra-body" class="collapsible-body" style="display:none;">
+          <div id="fu-extra-body" class="collapsible-body">
             <label style="display:flex; align-items:center; gap:6px; font-weight:600; margin-bottom:10px;">
               <input type="checkbox" id="fu-needed"> 安排回診追蹤提醒
             </label>
@@ -767,14 +759,14 @@
           <div class="block-header">
             <div>
               <h2 class="block-title">處方箋與自費項目開立</h2>
-              <p class="block-sub">展開藥品分類挑選健保用藥或自費噴劑／洗鼻器，調整天數與用法後送出處方。</p>
+              <p class="block-sub">在下方藥典分類挑選健保用藥或自費噴劑／洗鼻器，調整天數與用法後送出處方。</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('med-catalog-body', this)">展開藥典分類選單</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleBlock('med-catalog-body', this)">收合藥典分類選單</button>
           </div>
 
           <div id="selected-rx-container" class="rx-selected-list"></div>
 
-          <div id="med-catalog-body" class="collapsible-body" style="display:none;">
+          <div id="med-catalog-body" class="collapsible-body">
             <div class="form-group">
               <label class="form-label" for="med-cat-filter">篩選藥品分類</label>
               <select id="med-cat-filter" class="form-control" onchange="filterMedicinesGrid()">${catOptions}</select>
